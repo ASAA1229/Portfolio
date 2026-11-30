@@ -94,6 +94,8 @@ import { buildServiceManifest, type CheckState } from "./lib/service-manifest";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, checkImageUpload } from "./lib/media-validation";
 import { handleAdminSso, type SsoOutcome } from "./lib/admin-sso";
 import { passwordLoginAllowed, resolveOidcConfig, ssoOnly } from "./lib/oidc";
+import { checkDeploymentConfig } from "./lib/env-check";
+import { logEvent } from "./lib/log";
 import {
   buildEnvelope,
   classifyAdminEvent,
@@ -3430,11 +3432,46 @@ function resolveBindings(request: Request, env: unknown, ctx: unknown) {
   };
 }
 
+/**
+ * Public liveness/readiness probe. Returns enums only: no setting names, values, keys or counters
+ * (the owner-only /api/admin/monitoring carries the detail). 200 when storage is reachable and the
+ * required configuration is present, otherwise 503 so uptime checks and rollbacks can key off it.
+ */
+async function handleHealth(env: unknown, headOnly: boolean): Promise<Response> {
+  const bindings = { ...(typeof process !== "undefined" ? process.env : {}), ...(env as object) };
+  const config = checkDeploymentConfig(bindings as Record<string, unknown>);
+  let storage: "ok" | "unavailable" | "not_configured" = "not_configured";
+  const bucket = resolvePrivateBucket(env);
+  if (bucket) {
+    try {
+      await bucket.get("private-admin/.health-probe");
+      storage = "ok";
+    } catch (error) {
+      storage = "unavailable";
+      logEvent("error", "health.storage_unreachable", { error });
+    }
+  }
+  const healthy = storage === "ok" && config.ok;
+  if (!healthy) logEvent("warn", "health.degraded", { storage, configOk: config.ok });
+  const body = {
+    status: healthy ? "ok" : "degraded",
+    time: new Date().toISOString(),
+    storage,
+    config: config.ok ? "ok" : "incomplete",
+  };
+  return headOnly
+    ? new Response(null, { status: healthy ? 200 : 503, headers: { "cache-control": "no-store" } })
+    : jsonResponse(body, healthy ? 200 : 503);
+}
+
 export default {
   async fetch(request: Request, rawEnv?: unknown, rawCtx?: unknown) {
     const { env, ctx } = resolveBindings(request, rawEnv, rawCtx);
     checkRuntimeConfig(env);
     const method = request.method;
+    if (normalizedPath(request) === "/api/health" && (method === "GET" || method === "HEAD")) {
+      return handleHealth(env, method === "HEAD");
+    }
     const auditRequest = new Request(request.url, { method });
     const requestPath = normalizedPath(request);
     // Resolve the actor before routing: logout-everywhere changes the epoch and would otherwise make
@@ -3856,7 +3893,7 @@ async function routeRequestInner(request: Request, env: unknown, ctx: unknown): 
       }
       return isAdmin ? withNoindex(response) : response;
     } catch (error) {
-      console.error(error);
+      logEvent("error", "request.unhandled", { method: request.method, path, error });
       return new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },

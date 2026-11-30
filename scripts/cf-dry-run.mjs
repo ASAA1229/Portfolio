@@ -42,6 +42,26 @@ if (mode === "no-r2") {
   }
   console.log("MODE r2: full (R2 binding RESUME_BUCKET declared).");
 }
+// Static checks on the generated config before wrangler runs (no credentials, no network).
+const problems = [];
+if (!config.name) problems.push("config has no worker name");
+if (!(config.compatibility_flags ?? []).includes("nodejs_compat"))
+  problems.push("compatibility_flags must include nodejs_compat");
+if (!config.compatibility_date) problems.push("config has no compatibility_date");
+if (config.observability?.enabled !== true)
+  problems.push("observability.enabled should be true (free Workers Logs for src/lib/log.ts)");
+const secretLike = /(SECRET|PASSWORD|TOKEN|API_?KEY|PRIVATE)/i;
+for (const name of Object.keys(config.vars ?? {}))
+  if (secretLike.test(name))
+    problems.push(`vars.${name} looks like a secret; use wrangler secret put, never config`);
+if (problems.length) {
+  console.error(`Config validation failed:\n  - ${problems.join("\n  - ")}`);
+  process.exit(1);
+}
+console.log("Static config checks passed (name, compat flags, observability, no secrets in vars).");
+console.log(
+  "Before a real deploy (not done here) set secrets listed in .env.example; see `npm run check:env`.",
+);
 const configFile = path.join(serverDir, `wrangler.dryrun-${mode}.json`);
 writeFileSync(configFile, JSON.stringify(config, null, 2));
 const outdir = path.join(os.tmpdir(), `portfolio-wrangler-dry-${mode}`);
