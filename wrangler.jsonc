@@ -3,6 +3,8 @@
   "name": "pixel-perfect-pixel",
   "compatibility_date": "2026-10-31",
   "compatibility_flags": ["nodejs_compat"],
+  // Free Workers Logs: the structured JSON lines from src/lib/log.ts become searchable in the dashboard.
+  "observability": { "enabled": true },
   "r2_buckets": [
     {
       "binding": "RESUME_BUCKET",

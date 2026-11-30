@@ -22,6 +22,7 @@
     "audit:deps": "npm audit --audit-level=high",
     "test:e2e": "node scripts/build-e2e.mjs && playwright test",
     "check:pm": "node scripts/check-package-manager.mjs",
+    "check:env": "node scripts/check-env.mjs",
     "check:budget": "node scripts/bundle-budget.mjs",
     "check:browser": "node scripts/browser-audit.mjs",
     "verify": "npm run check:pm && npm run typecheck && npm run lint && npm test && npm run build && npm run check:budget",
