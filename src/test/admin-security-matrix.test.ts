@@ -97,6 +97,13 @@ const ADMIN_API: [method: string, path: string][] = [
   ["POST", "/api/admin/storage/migrate"],
   ["GET", "/api/admin/storage/recovery"],
   ["POST", "/api/admin/storage/recovery"],
+  ["POST", "/api/admin/resumes/cleanup"],
+  ["POST", `/api/admin/resumes/${UUID}/draft`],
+  ["POST", "/api/admin/content/review"],
+  ["GET", "/api/admin/monitoring"],
+  ["POST", "/api/admin/monitoring"],
+  ["PUT", "/api/admin/resumes"],
+  ["PATCH", `/api/admin/resumes/${UUID}`],
   ["GET", "/api/admin/does-not-exist"],
 ];
 

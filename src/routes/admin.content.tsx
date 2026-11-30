@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminNavigation } from "@/components/AdminNavigation";
 import { EyeOff, FileText, History, RotateCcw, Save, Send } from "lucide-react";
@@ -291,13 +291,23 @@ function ContentManager() {
     if (content) void act("draft", { content });
   }
 
-  let previewLists: ListPart = {};
-  let previewError = "";
-  try {
-    previewLists = JSON.parse(listsJson || "{}") as ListPart;
-  } catch {
-    previewError = "List data contains invalid JSON.";
-  }
+  // INP: parsing the (potentially large) lists JSON on every keystroke blocked typing in the editor.
+  // Only parse while the preview is open, and defer it so input stays responsive.
+  const deferredListsJson = useDeferredValue(listsJson);
+  const { previewLists, previewError } = useMemo(() => {
+    if (!previewOpen) return { previewLists: {} as ListPart, previewError: "" };
+    try {
+      return {
+        previewLists: JSON.parse(deferredListsJson || "{}") as ListPart,
+        previewError: "",
+      };
+    } catch {
+      return {
+        previewLists: {} as ListPart,
+        previewError: "List data contains invalid JSON.",
+      };
+    }
+  }, [previewOpen, deferredListsJson]);
   const previewTitle =
     basics.headline?.trim() ||
     PROFILES.find((profile) => profile.id === profileId)?.label ||
