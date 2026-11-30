@@ -704,6 +704,9 @@ export function PersonContent({
                         src={photo.src}
                         alt={photo.alt}
                         loading="lazy"
+                        width={800}
+                        height={1000}
+                        decoding="async"
                         className="aspect-[4/5] w-full rounded-md border border-border object-cover"
                         onError={(event) => {
                           event.currentTarget.style.display = "none";
@@ -1055,6 +1058,9 @@ export function PersonProjectDetail({
                 src={image.src}
                 alt={image.alt}
                 loading="lazy"
+                width={1280}
+                height={720}
+                decoding="async"
                 className="aspect-video w-full object-cover"
               />
             </figure>

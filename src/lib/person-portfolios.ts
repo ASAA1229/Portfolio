@@ -1,4 +1,4 @@
-import { seoHead } from "@/lib/seo-head";
+import { personJsonLd, seoHead } from "@/lib/seo-head";
 export const PEOPLE = [
   {
     id: "abhishek",
@@ -572,6 +572,18 @@ export function personHead(person: string, page: string, description: string, pa
     path,
     ...(profile
       ? { image: profile.portrait, imageAlt: `${profile.displayName} profile portrait` }
+      : {}),
+    // Person/ProfilePage structured data only on the profile's own home page, from its own data.
+    ...(profile && path === `/people/${person}`
+      ? {
+          jsonLd: personJsonLd({
+            name: profile.name,
+            description,
+            path,
+            image: profile.portrait,
+            ...(profile.location ? { location: profile.location } : {}),
+          }),
+        }
       : {}),
   });
 }

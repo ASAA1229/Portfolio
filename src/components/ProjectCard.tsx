@@ -22,6 +22,7 @@ export function ProjectCard({ project, index }: { project: ProjectPage; index: n
               src={cover.src}
               alt={cover.alt}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 size-full object-cover"
             />
           ) : (

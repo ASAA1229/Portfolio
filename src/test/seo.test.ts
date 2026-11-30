@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { buildRobots, buildSitemap, publicRoutes } from "@/lib/seo";
-import { absoluteUrl, configuredSiteUrl, seoHead } from "@/lib/seo-head";
+import {
+  absoluteUrl,
+  configuredSiteUrl,
+  personJsonLd,
+  seoHead,
+  serializeJsonLd,
+} from "@/lib/seo-head";
+import { PERSON_PORTFOLIOS, personHead } from "@/lib/person-portfolios";
 import { findProject, LEGACY_PROJECT_SLUGS, projectSlugs } from "@/lib/site-data";
 import { getProject } from "@/lib/project-pages";
 
@@ -115,6 +122,54 @@ describe("project links", () => {
     for (const [legacy, current] of Object.entries(LEGACY_PROJECT_SLUGS)) {
       expect(getProject(legacy), legacy).toBeUndefined();
       expect(getProject(current), current).toBeDefined();
+    }
+  });
+});
+
+describe("Person/ProfilePage JSON-LD", () => {
+  // TEMPORARY / TEST DATA only: not a real profile.
+  const input = {
+    name: "Test Person",
+    description: "TEST </script><script>alert(1)</script> summary",
+    path: "/people/test",
+    image: "/images/profiles/test/test.webp",
+    location: "Test City",
+  };
+
+  it("builds a ProfilePage with a Person entity from the supplied data only", () => {
+    const ld = personJsonLd(input) as { "@type": string; mainEntity: Record<string, unknown> };
+    expect(ld["@type"]).toBe("ProfilePage");
+    expect(ld.mainEntity).toMatchObject({
+      "@type": "Person",
+      name: "Test Person",
+      image: "/images/profiles/test/test.webp",
+      homeLocation: { "@type": "Place", name: "Test City" },
+    });
+    expect(JSON.stringify(ld)).not.toMatch(/mailto|@example|telephone|email/);
+  });
+
+  it("serialises without allowing script breakout and round-trips", () => {
+    const text = serializeJsonLd(personJsonLd(input));
+    expect(text).not.toContain("<");
+    expect(JSON.parse(text).mainEntity.description).toBe(input.description);
+  });
+
+  it("emits a ld+json script from seoHead, but never for noindex pages", () => {
+    const ld = personJsonLd(input);
+    const head = seoHead({ title: "T", description: "D", path: "/people/test", jsonLd: ld });
+    expect(head.scripts?.[0]?.type).toBe("application/ld+json");
+    expect(
+      seoHead({ title: "T", description: "D", path: "/x", jsonLd: ld, noindex: true }).scripts,
+    ).toBeUndefined();
+  });
+
+  it("each real profile home page gets its own Person data, and sections get none", () => {
+    for (const profile of Object.values(PERSON_PORTFOLIOS)) {
+      const home = personHead(profile.id, "Portfolio", profile.summary, `/people/${profile.id}`);
+      const parsed = JSON.parse(home.scripts![0]!.children);
+      expect(parsed.mainEntity.name).toBe(profile.name);
+      const section = personHead(profile.id, "Skills", "x", `/people/${profile.id}/skills`);
+      expect((section as { scripts?: unknown }).scripts).toBeUndefined();
     }
   });
 });

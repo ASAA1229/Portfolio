@@ -156,6 +156,9 @@ function About() {
                 src={photo.src}
                 alt={photo.alt}
                 loading="lazy"
+                width={800}
+                height={1000}
+                decoding="async"
                 className="aspect-[4/5] w-full rounded-lg border border-border object-cover"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";

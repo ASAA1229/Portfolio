@@ -183,6 +183,9 @@ export function ProjectCard({ project }: { project: (typeof siteProjects)[number
           src={cover.src}
           alt={cover.alt}
           loading="lazy"
+          width={1280}
+          height={720}
+          decoding="async"
           className="aspect-video w-full object-cover"
         />
       ) : (
