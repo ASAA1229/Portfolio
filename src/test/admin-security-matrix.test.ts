@@ -91,6 +91,7 @@ const ADMIN_API: [method: string, path: string][] = [
   ["POST", "/api/admin/content/rollback"],
   ["POST", "/api/admin/content/unpublish"],
   ["POST", "/api/admin/content/signoff"],
+  ["POST", "/api/admin/ai/draft"],
   ["GET", "/api/admin/backup"],
   ["POST", "/api/admin/backup/restore"],
   ["GET", "/api/admin/storage"],
