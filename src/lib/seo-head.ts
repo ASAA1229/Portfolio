@@ -33,6 +33,48 @@ export interface SeoInput {
   siteName?: string;
   /** Private pages (admin) must never be indexed. */
   noindex?: boolean;
+  /** Optional schema.org JSON-LD document (see personJsonLd), emitted as a ld+json script. */
+  jsonLd?: Record<string, unknown>;
+}
+
+/** Serialise JSON-LD safely for an inline script (no `</script>` or HTML comment breakout). */
+export function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+}
+
+export interface PersonJsonLdInput {
+  name: string;
+  description: string;
+  path: string;
+  image?: string;
+  jobTitle?: string;
+  location?: string;
+  /** Public profile URLs only. Never pass contact details (email, phone). */
+  sameAs?: string[];
+}
+
+/** schema.org ProfilePage whose mainEntity is a Person, built purely from the supplied profile data. */
+export function personJsonLd(input: PersonJsonLdInput): Record<string, unknown> {
+  const url = absoluteUrl(input.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url,
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${url}#person`,
+      name: input.name,
+      description: input.description,
+      url,
+      ...(input.image ? { image: absoluteUrl(input.image) } : {}),
+      ...(input.jobTitle ? { jobTitle: input.jobTitle } : {}),
+      ...(input.location ? { homeLocation: { "@type": "Place", name: input.location } } : {}),
+      ...(input.sameAs?.length ? { sameAs: input.sameAs } : {}),
+    },
+  };
 }
 
 /** Shared head builder: title, description, canonical, Open Graph and Twitter tags. */
@@ -44,6 +86,7 @@ export function seoHead({
   imageAlt = SEO_SITE_NAME,
   siteName = SEO_SITE_NAME,
   noindex = false,
+  jsonLd,
 }: SeoInput) {
   const url = absoluteUrl(path);
   const socialImage = absoluteUrl(image);
@@ -67,5 +110,8 @@ export function seoHead({
       { name: "twitter:image:alt", content: imageAlt },
     ],
     links: noindex ? [] : [{ rel: "canonical", href: url }],
+    ...(jsonLd && !noindex
+      ? { scripts: [{ type: "application/ld+json", children: serializeJsonLd(jsonLd) }] }
+      : {}),
   };
 }
