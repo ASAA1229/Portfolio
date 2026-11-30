@@ -91,6 +91,7 @@ import {
 } from "./lib/ai-usage";
 import { summarizeAiBudget, summarizeProfileStorage } from "./lib/profile-storage";
 import { buildServiceManifest, type CheckState } from "./lib/service-manifest";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, checkImageUpload } from "./lib/media-validation";
 import { handleAdminSso, type SsoOutcome } from "./lib/admin-sso";
 import { passwordLoginAllowed, resolveOidcConfig, ssoOnly } from "./lib/oidc";
 import {
@@ -1778,16 +1779,9 @@ type PortfolioImageRecord = {
   projectSlug?: string;
 };
 const IMAGE_INDEX_KEY = "private-admin/images/index.json";
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Storage bound per profile so repeated uploads cannot grow private storage without limit. */
 const MAX_IMAGES_PER_PROFILE = 100;
 const MAX_RESUMES_PER_PROFILE = 50;
-const IMAGE_TYPES = new Map([
-  ["image/jpeg", ".jpg"],
-  ["image/png", ".png"],
-  ["image/webp", ".webp"],
-  ["image/avif", ".avif"],
-]);
 
 function isPortfolioImageRecord(value: unknown): value is PortfolioImageRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -1819,38 +1813,15 @@ function isPortfolioImageRecord(value: unknown): value is PortfolioImageRecord {
 
 /** Size, type/extension and magic-byte checks shared by image upload and replace. */
 async function checkImageFile(file: File): Promise<Response | { extension: string }> {
-  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES)
-    return jsonResponse({ error: "Image must be between 1 byte and 10 MB." }, 413);
-  const expectedExtension = IMAGE_TYPES.get(file.type);
-  if (
-    !expectedExtension ||
-    !(file.type === "image/jpeg"
-      ? /\.jpe?g$/i.test(file.name)
-      : file.name.toLowerCase().endsWith(expectedExtension))
-  )
-    return jsonResponse(
-      { error: "Only JPEG, PNG, WebP and AVIF images with matching extensions are allowed." },
-      415,
-    );
-  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const validSignature =
-    file.type === "image/jpeg"
-      ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
-      : file.type === "image/png"
-        ? bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
-        : file.type === "image/webp"
-          ? String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-            String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
-          : file.type === "image/avif"
-            ? String.fromCharCode(...bytes.slice(4, 12)).includes("ftypavif") ||
-              String.fromCharCode(...bytes.slice(4, 12)).includes("ftypavis")
-            : false;
-  if (!validSignature)
-    return jsonResponse(
-      { error: "The file signature does not match its declared image type." },
-      415,
-    );
-  return { extension: expectedExtension };
+  const result = checkImageUpload({
+    name: file.name,
+    type: file.type,
+    size: file.size,
+    head: new Uint8Array(await file.slice(0, 16).arrayBuffer()),
+  });
+  return result.ok
+    ? { extension: result.extension }
+    : jsonResponse({ error: result.error }, result.status);
 }
 
 async function readImageIndex(bucket: PrivateBucket): Promise<PortfolioImageRecord[]> {
