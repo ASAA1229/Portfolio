@@ -163,3 +163,13 @@ CI and artifact-integrity checks on `new` do not establish full profile-page and
 The owner has confirmed that Portfolio administrator-role decisions are settled and are not an open blocker. The existing personal portfolio scope, profile separation, restricted administrator access and per-profile-owner permissions remain in force. Preserve existing UI/features and private media/resume protections.
 
 This is a requirements clarification only; it does not assert new implementation, testing, CI or acceptance. Keep existing evidence and release status until verified against the current exact commit.
+
+## Current monitoring snapshot — 2026-12-02
+
+**Progress estimate: 55.6%** (9 epics: 4 implemented × 0.75, 4 partial × 0.50, 1 pending × 0.00). This weighted epic delivery estimate is not owner acceptance or release readiness.
+
+**GitHub evidence:** current new head `fa0207427703e8b73c72488e5ddfeda641ce7635`. Portfolio CI and Artifact Integrity succeeded on [run 46727432419](https://github.com/ASAA1229/Portfolio/actions/runs/46727432419); Verify portfolio succeeded on [run 46727432179](https://github.com/ASAA1229/Portfolio/actions/runs/46727432179). Organization gates failed on the same new head in [run 46727433273](https://github.com/ASAA1229/Portfolio/actions/runs/46727433273). On dev, Verify portfolio passed and Organization gates failed.
+
+**Current posture: NO-GO.** Hosted storage, profile content acceptance, admin/resume/image lifecycle acceptance, manual accessibility, performance closure, hosted deployment and owner release approval remain open.
+
+**Next work:** diagnose Organization gates; validate the four profile records and dynamic CMS lifecycle; close hosted storage, accessibility/performance, security and release acceptance. Preserve existing external-tool history. No code or workflow files were changed in this monitoring update.
