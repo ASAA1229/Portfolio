@@ -97,6 +97,9 @@ function ProjectDetailPage() {
                 src={image.src}
                 alt={image.alt}
                 loading="lazy"
+                width={1280}
+                height={720}
+                decoding="async"
                 className="aspect-video w-full object-cover"
               />
             </figure>

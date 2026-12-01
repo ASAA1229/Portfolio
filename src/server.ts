@@ -74,6 +74,7 @@ import {
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { extractResumeText } from "./lib/resume-extraction";
+import { isAiDraftField, requestAiDraft } from "./lib/ai-draft";
 import {
   aiEnvFrom,
   correlationRequestId,
@@ -91,8 +92,11 @@ import {
 } from "./lib/ai-usage";
 import { summarizeAiBudget, summarizeProfileStorage } from "./lib/profile-storage";
 import { buildServiceManifest, type CheckState } from "./lib/service-manifest";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, checkImageUpload } from "./lib/media-validation";
 import { handleAdminSso, type SsoOutcome } from "./lib/admin-sso";
 import { passwordLoginAllowed, resolveOidcConfig, ssoOnly } from "./lib/oidc";
+import { checkDeploymentConfig } from "./lib/env-check";
+import { logEvent } from "./lib/log";
 import {
   buildEnvelope,
   classifyAdminEvent,
@@ -163,7 +167,12 @@ function normalizedPath(request: Request): string {
   // decoding behavior after the bounded canonicalization passes.
   if (/%[0-9a-f]{2}/i.test(pathname)) return "/__invalid_encoded_path__";
   // Collapse repeated slashes so "/api//admin/x" cannot slip past the admin boundary.
-  return pathname.toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "") || "/";
+  return (
+    pathname
+      .toLowerCase()
+      .replace(/\/{2,}/g, "/")
+      .replace(/\/+$/, "") || "/"
+  );
 }
 
 function isAdminPath(pathname: string): boolean {
@@ -266,6 +275,40 @@ function jsonResponse(body: unknown, status: number, headers?: HeadersInit): Res
   });
 }
 
+function localAbortSignal(source: AbortSignal): AbortSignal {
+  // Recreate the signal in this runtime. Request objects can cross adapter/runtime
+  // boundaries (for example, the Node SSR adapter); passing a foreign AbortSignal
+  // directly to Node's Request constructor can fail its private-slot brand checks.
+  const controller = new AbortController();
+  if (source.aborted) controller.abort();
+  else source.addEventListener("abort", () => controller.abort(), { once: true });
+  return controller.signal;
+}
+
+/**
+ * Rebuild a request from standard fields rather than passing a possibly foreign
+ * Request object to another runtime's constructor. Preserve the body stream,
+ * cancellation and Cloudflare runtime bindings.
+ */
+export function requestWithHeaders(request: Request, headers: Headers): Request {
+  const init: RequestInit & { duplex?: "half" } = {
+    method: request.method,
+    headers,
+    redirect: request.redirect,
+    signal: localAbortSignal(request.signal),
+  };
+  if (request.body && request.method !== "GET" && request.method !== "HEAD") {
+    init.body = request.body;
+    init.duplex = "half";
+  }
+  const rebuilt = new Request(request.url, init);
+  const runtime = (request as unknown as { runtime?: unknown }).runtime;
+  if (runtime !== undefined) {
+    (rebuilt as unknown as { runtime?: unknown }).runtime = runtime;
+  }
+  return rebuilt;
+}
+
 export async function limitRequestBody(
   request: Request,
   maxBytes: number,
@@ -312,7 +355,7 @@ export async function limitRequestBody(
     offset += chunk.byteLength;
   }
   // Carry the abort signal over so a visitor disconnect still cancels upstream work.
-  return new Request(url, { method, headers, body, redirect, signal });
+  return new Request(url, { method, headers, body, redirect, signal: localAbortSignal(signal) });
 }
 
 function adminAuthBypassed(env: unknown): boolean {
@@ -1739,16 +1782,9 @@ type PortfolioImageRecord = {
   projectSlug?: string;
 };
 const IMAGE_INDEX_KEY = "private-admin/images/index.json";
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Storage bound per profile so repeated uploads cannot grow private storage without limit. */
 const MAX_IMAGES_PER_PROFILE = 100;
 const MAX_RESUMES_PER_PROFILE = 50;
-const IMAGE_TYPES = new Map([
-  ["image/jpeg", ".jpg"],
-  ["image/png", ".png"],
-  ["image/webp", ".webp"],
-  ["image/avif", ".avif"],
-]);
 
 function isPortfolioImageRecord(value: unknown): value is PortfolioImageRecord {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -1780,38 +1816,15 @@ function isPortfolioImageRecord(value: unknown): value is PortfolioImageRecord {
 
 /** Size, type/extension and magic-byte checks shared by image upload and replace. */
 async function checkImageFile(file: File): Promise<Response | { extension: string }> {
-  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES)
-    return jsonResponse({ error: "Image must be between 1 byte and 10 MB." }, 413);
-  const expectedExtension = IMAGE_TYPES.get(file.type);
-  if (
-    !expectedExtension ||
-    !(file.type === "image/jpeg"
-      ? /\.jpe?g$/i.test(file.name)
-      : file.name.toLowerCase().endsWith(expectedExtension))
-  )
-    return jsonResponse(
-      { error: "Only JPEG, PNG, WebP and AVIF images with matching extensions are allowed." },
-      415,
-    );
-  const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const validSignature =
-    file.type === "image/jpeg"
-      ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
-      : file.type === "image/png"
-        ? bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
-        : file.type === "image/webp"
-          ? String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-            String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
-          : file.type === "image/avif"
-            ? String.fromCharCode(...bytes.slice(4, 12)).includes("ftypavif") ||
-              String.fromCharCode(...bytes.slice(4, 12)).includes("ftypavis")
-            : false;
-  if (!validSignature)
-    return jsonResponse(
-      { error: "The file signature does not match its declared image type." },
-      415,
-    );
-  return { extension: expectedExtension };
+  const result = checkImageUpload({
+    name: file.name,
+    type: file.type,
+    size: file.size,
+    head: new Uint8Array(await file.slice(0, 16).arrayBuffer()),
+  });
+  return result.ok
+    ? { extension: result.extension }
+    : jsonResponse({ error: result.error }, result.status);
 }
 
 async function readImageIndex(bucket: PrivateBucket): Promise<PortfolioImageRecord[]> {
@@ -2861,6 +2874,54 @@ function createScopedContentReader(bucket: PrivateBucket): ScopedContentReader {
   };
 }
 
+/**
+ * POST /api/admin/ai/draft: ask JARVIS for a suggested rewrite of one allow-listed text field.
+ * Admin-only and same-origin. It never touches storage; the admin must save and publish any
+ * suggestion through the content API, so the AI cannot change public content on its own.
+ */
+async function handleAiDraftApi(request: Request, env: unknown): Promise<Response | null> {
+  if (normalizedPath(request) !== "/api/admin/ai/draft") return null;
+  if (request.method !== "POST") return privateNotFound();
+  if (!(await isAdminAuthorized(request, env))) return privateNotFound();
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== new URL(request.url).origin) return privateNotFound();
+  const bounded = await limitRequestBody(request, 16 * 1024);
+  if (bounded instanceof Response) return bounded;
+  const payload = (await bounded.json().catch(() => null)) as Record<string, unknown> | null;
+  const profileId = payload?.["profileId"];
+  const field = payload?.["field"];
+  const currentText = payload?.["currentText"] ?? "";
+  const instruction = payload?.["instruction"];
+  if (!isContentProfileId(profileId)) return jsonResponse({ error: "Choose a profile." }, 400);
+  if (!isAiDraftField(field)) return jsonResponse({ error: "This field cannot be drafted." }, 400);
+  if (typeof currentText !== "string" || currentText.length > 4000) {
+    return jsonResponse({ error: "Current text must be 4000 characters or fewer." }, 400);
+  }
+  if (typeof instruction !== "string" || !instruction.trim() || instruction.length > 500) {
+    return jsonResponse({ error: "Give an instruction of 1 to 500 characters." }, 400);
+  }
+  const aiEnv = aiEnvFrom(env, typeof process !== "undefined" ? process.env : undefined);
+  const result = await requestAiDraft(
+    aiEnv,
+    { profileId, field, currentText, instruction: instruction.trim() },
+    correlationRequestId(request.headers.get("x-request-id")),
+  );
+  if (result.ok) {
+    return jsonResponse({ suggestion: result.suggestion, field, applied: false }, 200);
+  }
+  const status = result.code === "NOT_YET_AVAILABLE" ? 503 : result.code === "TIMEOUT" ? 504 : 502;
+  return jsonResponse(
+    {
+      code: result.code,
+      error:
+        result.code === "NOT_YET_AVAILABLE"
+          ? "AI drafting is NOT_YET_AVAILABLE: the JARVIS gateway is not configured."
+          : "AI drafting is unavailable right now. Your content was not changed.",
+    },
+    status,
+  );
+}
+
 async function handleContentApi(request: Request, env: unknown): Promise<Response | null> {
   const path = normalizedPath(request);
   if (path === "/api/published-content" && request.method === "GET") {
@@ -3420,11 +3481,46 @@ function resolveBindings(request: Request, env: unknown, ctx: unknown) {
   };
 }
 
+/**
+ * Public liveness/readiness probe. Returns enums only: no setting names, values, keys or counters
+ * (the owner-only /api/admin/monitoring carries the detail). 200 when storage is reachable and the
+ * required configuration is present, otherwise 503 so uptime checks and rollbacks can key off it.
+ */
+async function handleHealth(env: unknown, headOnly: boolean): Promise<Response> {
+  const bindings = { ...(typeof process !== "undefined" ? process.env : {}), ...(env as object) };
+  const config = checkDeploymentConfig(bindings as Record<string, unknown>);
+  let storage: "ok" | "unavailable" | "not_configured" = "not_configured";
+  const bucket = resolvePrivateBucket(env);
+  if (bucket) {
+    try {
+      await bucket.get("private-admin/.health-probe");
+      storage = "ok";
+    } catch (error) {
+      storage = "unavailable";
+      logEvent("error", "health.storage_unreachable", { error });
+    }
+  }
+  const healthy = storage === "ok" && config.ok;
+  if (!healthy) logEvent("warn", "health.degraded", { storage, configOk: config.ok });
+  const body = {
+    status: healthy ? "ok" : "degraded",
+    time: new Date().toISOString(),
+    storage,
+    config: config.ok ? "ok" : "incomplete",
+  };
+  return headOnly
+    ? new Response(null, { status: healthy ? 200 : 503, headers: { "cache-control": "no-store" } })
+    : jsonResponse(body, healthy ? 200 : 503);
+}
+
 export default {
   async fetch(request: Request, rawEnv?: unknown, rawCtx?: unknown) {
     const { env, ctx } = resolveBindings(request, rawEnv, rawCtx);
     checkRuntimeConfig(env);
     const method = request.method;
+    if (normalizedPath(request) === "/api/health" && (method === "GET" || method === "HEAD")) {
+      return handleHealth(env, method === "HEAD");
+    }
     const auditRequest = new Request(request.url, { method });
     const requestPath = normalizedPath(request);
     // Resolve the actor before routing: logout-everywhere changes the epoch and would otherwise make
@@ -3662,22 +3758,14 @@ async function handleServiceManifest(
  * the AI provider call and any ASAA event raised by this request carry it too. Immutable static
  * assets (cache-control: immutable) are left untouched so a per-request id never lands in a cache.
  */
-async function routeRequest(
-  request: Request,
-  env: unknown,
-  ctx: unknown,
-): Promise<Response> {
+async function routeRequest(request: Request, env: unknown, ctx: unknown): Promise<Response> {
   const incoming = request.headers.get("x-request-id");
   const requestId = correlationRequestId(incoming);
   let correlated = request;
   if (incoming !== requestId) {
     const headers = new Headers(request.headers);
     headers.set("x-request-id", requestId);
-    correlated = new Request(request, { headers });
-    const runtime = (request as unknown as { runtime?: unknown }).runtime;
-    if (runtime !== undefined) {
-      (correlated as unknown as { runtime?: unknown }).runtime = runtime;
-    }
+    correlated = requestWithHeaders(request, headers);
   }
   const response = await routeRequestInner(correlated, env, ctx);
   if ((response.headers.get("cache-control") ?? "").toLowerCase().includes("immutable")) {
@@ -3694,11 +3782,7 @@ async function routeRequest(
   return wrapped;
 }
 
-async function routeRequestInner(
-  request: Request,
-  env: unknown,
-  ctx: unknown,
-): Promise<Response> {
+async function routeRequestInner(request: Request, env: unknown, ctx: unknown): Promise<Response> {
   {
     const path = normalizedPath(request);
     const seoResponse = await handleSeoRoutes(request, env);
@@ -3730,6 +3814,8 @@ async function routeRequestInner(
     if (monitoringResponse) return monitoringResponse;
     const personaResponse = await handlePersonaApi(request, env);
     if (personaResponse) return personaResponse;
+    const aiDraftResponse = await handleAiDraftApi(request, env);
+    if (aiDraftResponse) return aiDraftResponse;
     const contentResponse = await handleContentApi(request, env);
     if (contentResponse) return contentResponse;
     const backupResponse = await handleBackupApi(request, env);
@@ -3858,7 +3944,7 @@ async function routeRequestInner(
       }
       return isAdmin ? withNoindex(response) : response;
     } catch (error) {
-      console.error(error);
+      logEvent("error", "request.unhandled", { method: request.method, path, error });
       return new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },

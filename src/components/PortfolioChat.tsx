@@ -119,8 +119,12 @@ export function PortfolioChat() {
   }
 
   useEffect(() => {
-    const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    // INP: reading scrollHeight forces layout; do it once per frame, not once per streamed token.
+    const frame = requestAnimationFrame(() => {
+      const el = listRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [messages, busy]);
   useEffect(() => {
     if (open) inputRef.current?.focus();

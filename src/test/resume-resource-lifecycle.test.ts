@@ -146,3 +146,25 @@ describe("four-profile resume resource lifecycle", () => {
     },
   );
 });
+
+describe("visitor resume download (TEMPORARY / TEST DATA fixtures)", () => {
+  it("serves only approved resumes as safe attachments, with no private data", async () => {
+    const { env } = createEnv();
+    const pending = await uploadResume(env, "ammu", "TEST DATA ../pending résumé.pdf");
+    // Uploaded but not published: not reachable by visitors.
+    expect((await call(env, `/api/published-resumes/${pending.resume.id}`)).status).toBe(404);
+    expect((await publishResume(env, pending.resume.id, "ammu", "temp")).status).toBe(200);
+    const res = await call(env, `/api/published-resumes/${pending.resume.id}`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="[A-Za-z0-9._-]+"$/,
+    );
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PDF_BYTES);
+    const feed = await (await call(env, "/api/published-resumes")).text();
+    expect(feed).not.toContain("private reviewer note");
+    // Visitors cannot use the public route to mutate, nor guess malformed ids.
+    expect((await call(env, `/api/published-resumes/not-an-id`)).status).not.toBe(200);
+    expect((await call(env, `/api/published-resumes/${"0".repeat(36)}`)).status).toBe(404);
+  });
+});

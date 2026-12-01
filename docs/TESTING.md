@@ -75,3 +75,24 @@ Each failure record must include SHA, command/workflow, environment, exact error
 ## Update 2026-11-15
 
 Commit d36d9f6 changes the suites to survive load (concurrent sweeps, cheaper axe, worker cap). Not yet verified by a repeated clean run; the flaky-test fix proof and INP measurement are in progress. Verification reruns are deferred to the test phase.
+
+## Accessibility review beyond automated checks (PRT-D08 / PRT-T05) and real INP (PRT-T06), 2026-12-01
+
+Method: production build (node-server preset) served locally, driven in Microsoft Edge through playwright-core (`scripts/a11y-review.mjs`, `scripts/inp-measure.mjs`). Four public profiles (Abhishek root pages, `/people/ammu`, `/people/bava`, `/people/sai`) plus the public `/profiles` selector and the seven Admin screens, 20 pages in total at 1280x800.
+
+Checklist (automated in the script, run in a real browser):
+
+- [x] Keyboard-only walk: every page reachable by Tab, no keyboard trap, focus never leaves to a hidden element.
+- [x] Focus visible on every stop (outline or ring), not covered by another element, in sensible reading order.
+- [x] Skip link as first stop on pages with more than 10 tab stops (public pages already had one; Admin pages gained "Skip to admin content").
+- [x] Accessible names on every interactive node in the browser accessibility tree (ARIA snapshot).
+- [x] Heading hierarchy: exactly one visible h1, no skipped levels.
+- [x] Landmarks: one main, labelled navs, banner and footer.
+- [x] Colour contrast via axe at 4.5:1 for text.
+- [x] Label in name (WCAG 2.5.3) and no interactive control nested inside a form label.
+
+Defects found and fixed: (1) Admin resumes screen used `text-white/30` to `/40` (contrast 2.59 to 3.74, required 4.5); (2) the "Suggest with JARVIS" buttons sat inside the field labels, polluting the field names, and their aria-label did not contain the visible text; (3) Admin pages had no skip link before seven repeated navigation links; (4) an empty JARVIS suggestion replaced the admin's existing text with whitespace. Regression tests: `src/test/a11y-regressions.test.tsx`, `src/test/admin-content-ai-draft.test.tsx`. Result of the final run: 20 pages, 0 findings.
+
+Still needs a human pass (owner): screen-reader listening with NVDA or JAWS and VoiceOver (announcements, live regions such as the AI draft status and chat stream, dialog focus return), 200 percent and 400 percent zoom feel, Windows High Contrast, real mobile touch and TalkBack/VoiceOver gestures, and reduced-motion preference on real devices. The ARIA snapshot proves structure, not what a screen reader says.
+
+INP (PRT-T06): see the numbers recorded in the pull request. Local Event Timing numbers are regression guards, not field data, and were strongly affected by other processes using the same machine.

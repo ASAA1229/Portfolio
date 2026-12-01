@@ -39,6 +39,7 @@ function ShowcaseProject({
               src={cover.src}
               alt={cover.alt}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 size-full object-cover"
             />
           ) : (
@@ -122,6 +123,7 @@ function Projects() {
                       src={featuredCover.src}
                       alt={featuredCover.alt}
                       loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 size-full object-cover"
                     />
                   ) : (
