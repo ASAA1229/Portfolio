@@ -789,7 +789,7 @@ function ResumeManager() {
           <div>
             <h2 className="text-xl font-semibold">
               Stored resumes{" "}
-              <span className="font-mono text-sm text-white/40">({resumes.length})</span>
+              <span className="font-mono text-sm text-white/55">({resumes.length})</span>
             </h2>
             <p className="mt-1 text-sm text-white/45">
               Public status means approved details only—not the original file.
@@ -814,7 +814,7 @@ function ResumeManager() {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Filename, name, headline, skill…"
-              className="mt-2 min-h-11 w-full border border-white/15 bg-black/30 px-3 text-sm text-white placeholder:text-white/30"
+              className="mt-2 min-h-11 w-full border border-white/15 bg-black/30 px-3 text-sm text-white placeholder:text-white/55"
             />
           </label>
           <label className="text-xs text-white/55">
@@ -848,7 +848,7 @@ function ResumeManager() {
           </label>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs text-white/40">
+        <div className="mt-3 flex items-center justify-between text-xs text-white/55">
           <span>
             Showing {visibleResumes.length} of {resumes.length} resumes
           </span>
@@ -873,7 +873,7 @@ function ResumeManager() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="break-all font-semibold">{record.filename}</h3>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-white/55">
                     {(record.size / 1024).toFixed(0)} KB · Uploaded{" "}
                     {new Date(record.uploadedAt).toLocaleString()}
                   </p>
@@ -972,7 +972,7 @@ function ResumeManager() {
                   <h4 className="text-sm font-semibold text-white/80">
                     Public contact & social links
                   </h4>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-white/55">
                     Optional. Only reviewed values are published; use full HTTPS URLs for social
                     profiles.
                   </p>
@@ -1000,7 +1000,7 @@ function ResumeManager() {
                   <h4 className="text-sm font-semibold text-white/80">
                     Structured profile sections
                   </h4>
-                  <p className="mt-1 text-xs text-white/40">
+                  <p className="mt-1 text-xs text-white/55">
                     Edit, add or remove individual entries. Changes stay private until you
                     explicitly approve and publish this resume.
                   </p>
@@ -1014,7 +1014,7 @@ function ResumeManager() {
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <h5 className="text-xs font-semibold capitalize text-white/75">
                               {section}{" "}
-                              <span className="font-mono text-white/35">
+                              <span className="font-mono text-white/55">
                                 ({entries.length}/{max})
                               </span>
                             </h5>
@@ -1028,7 +1028,7 @@ function ResumeManager() {
                             </button>
                           </div>
                           {entries.length === 0 && (
-                            <p className="mt-2 text-xs text-white/35">No entries yet.</p>
+                            <p className="mt-2 text-xs text-white/55">No entries yet.</p>
                           )}
                           <div className="mt-2 space-y-2">
                             {entries.map((entry, index) => (
@@ -1080,7 +1080,7 @@ function ResumeManager() {
                     placeholder="Extracted document text or private notes for reviewing the public fields. This content is never published."
                     className="mt-2 w-full border border-white/15 bg-black/30 p-3 text-sm text-white"
                   />
-                  <span className="mt-1 block text-[11px] text-white/35">
+                  <span className="mt-1 block text-[11px] text-white/55">
                     Up to 12,000 characters. Stored only with the private review record; save as a
                     private draft to persist it.
                   </span>
@@ -1117,7 +1117,7 @@ function ResumeManager() {
                     </span>
                   ))}
                 </div>
-                <p className="mt-3 text-[11px] text-white/35">
+                <p className="mt-3 text-[11px] text-white/55">
                   Only reviewed fields are published. Structured sections remain separate from
                   existing profile facts; the source document and private notes stay private.
                 </p>
@@ -1210,7 +1210,7 @@ function ResumeManager() {
             fields.
           </p>
         </div>
-        <p className="mt-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
+        <p className="mt-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
           <FileLock2 className="size-3" /> Private workspace · No public navigation
         </p>
       </div>

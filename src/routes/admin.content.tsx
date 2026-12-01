@@ -274,8 +274,8 @@ function ContentManager() {
         suggestion?: string;
         code?: string;
       } | null;
-      if (response.ok && typeof payload?.suggestion === "string") {
-        setBasics((current) => ({ ...current, [key]: payload.suggestion }));
+      if (response.ok && typeof payload?.suggestion === "string" && payload.suggestion.trim()) {
+        setBasics((current) => ({ ...current, [key]: payload.suggestion!.trim() }));
         setAiStatus(
           `JARVIS suggested new ${label.toLowerCase()} text. Review it, then use Save draft and Publish draft; nothing has been saved.`,
         );
@@ -426,43 +426,55 @@ function ContentManager() {
       <section className="mt-8 rounded-lg border border-border bg-card p-5 sm:p-7">
         <h2 className="text-2xl">Basics</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
-          {BASIC_FIELDS.map((field) => (
-            <label key={field.key} className={`text-sm ${field.multiline ? "sm:col-span-2" : ""}`}>
-              {field.label}
-              {(DRAFTABLE as readonly string[]).includes(field.key) && (
-                <button
-                  type="button"
-                  className="ml-3 rounded border border-border px-2 py-0.5 text-xs font-normal hover:bg-muted disabled:opacity-50"
-                  disabled={aiBusy !== null || busy}
-                  aria-label={`Suggest ${field.label.toLowerCase()} with JARVIS`}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    void suggestWithJarvis(field.key as (typeof DRAFTABLE)[number], field.label);
-                  }}
-                >
-                  {aiBusy === field.key ? "Drafting..." : "Suggest with JARVIS"}
-                </button>
-              )}
-              {field.multiline ? (
-                <textarea
-                  className={input}
-                  rows={4}
-                  value={basics[field.key] ?? ""}
-                  onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
-                />
-              ) : (
-                <input
-                  className={input}
-                  value={basics[field.key] ?? ""}
-                  onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
-                />
-              )}
-            </label>
-          ))}
+          {BASIC_FIELDS.map((field) => {
+            const fieldId = `basics-${field.key}`;
+            const draftable = (DRAFTABLE as readonly string[]).includes(field.key);
+            const describedBy = draftable ? "ai-draft-status" : undefined;
+            return (
+              <div key={field.key} className={`text-sm ${field.multiline ? "sm:col-span-2" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <label htmlFor={fieldId}>{field.label}</label>
+                  {draftable && (
+                    <button
+                      type="button"
+                      className="rounded border border-border px-2 py-0.5 text-xs font-normal hover:bg-muted disabled:opacity-50"
+                      disabled={aiBusy !== null || busy}
+                      aria-label={`Suggest with JARVIS: ${field.label.toLowerCase()}`}
+                      aria-describedby="ai-draft-status"
+                      onClick={() =>
+                        void suggestWithJarvis(field.key as (typeof DRAFTABLE)[number], field.label)
+                      }
+                    >
+                      {aiBusy === field.key ? "Drafting..." : "Suggest with JARVIS"}
+                    </button>
+                  )}
+                </div>
+                {field.multiline ? (
+                  <textarea
+                    id={fieldId}
+                    className={input}
+                    rows={4}
+                    aria-describedby={describedBy}
+                    value={basics[field.key] ?? ""}
+                    onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
+                  />
+                ) : (
+                  <input
+                    id={fieldId}
+                    className={input}
+                    aria-describedby={describedBy}
+                    value={basics[field.key] ?? ""}
+                    onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
         <p
           role="status"
           aria-live="polite"
+          id="ai-draft-status"
           data-testid="ai-draft-status"
           className="mt-3 text-sm text-muted-foreground"
         >
