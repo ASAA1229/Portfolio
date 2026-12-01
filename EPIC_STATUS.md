@@ -42,3 +42,9 @@ A green `new` workflow must not be generalized to `dev`, `main`, physical device
 ## Owner decision update — 2026-11-27
 
 Portfolio administrator-role decisions are owner-controlled and are considered complete. Remove them from any owner-blocker reporting; do not ask the owner to decide them again. Preserve existing profile access rules and privacy requirements. This decision update does not establish new implementation or test evidence and does not promote epic status.
+
+## Monitoring recalculation — 2026-12-02
+
+**Weighted epic progress: 55.6%** = 4 implemented × 0.75 + 4 partial × 0.50 + 1 pending × 0.00, divided by 9 epics. Implementation does not imply hosted integration or acceptance.
+
+New `fa020742`: Portfolio CI/Artifact Integrity and Verify portfolio passed (runs 46727432419 and 46727432179); Organization gates failed (46727433273). Dev Verify portfolio passed while Organization gates failed. Hosted storage, profile/CMS acceptance, accessibility/performance and owner release approval remain open. Release remains **NO-GO**.
