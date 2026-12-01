@@ -140,6 +140,8 @@ function ContentManager() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState("");
   const [reviewer, setReviewer] = useState("");
   const [reviewChecks, setReviewChecks] = useState<
     Record<(typeof PROFILE_REVIEW_ITEMS)[number], boolean>
@@ -244,6 +246,51 @@ function ContentManager() {
       return null;
     }
     return validated.content;
+  }
+
+  const DRAFTABLE = ["headline", "summary", "story"] as const;
+
+  /** Ask JARVIS for a suggestion and place it in the editor field. Never saves or publishes. */
+  async function suggestWithJarvis(key: (typeof DRAFTABLE)[number], label: string) {
+    const instruction = window.prompt(
+      `What should JARVIS do with the ${label.toLowerCase()}? (for example "make it warmer and shorter")`,
+    );
+    if (!instruction?.trim()) return;
+    setAiBusy(key);
+    setAiStatus(`JARVIS is drafting the ${label.toLowerCase()}...`);
+    try {
+      const response = await fetch("/api/admin/ai/draft", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          profileId,
+          field: `basics.${key}`,
+          currentText: basics[key] ?? "",
+          instruction: instruction.trim(),
+        }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        suggestion?: string;
+        code?: string;
+      } | null;
+      if (response.ok && typeof payload?.suggestion === "string") {
+        setBasics((current) => ({ ...current, [key]: payload.suggestion }));
+        setAiStatus(
+          `JARVIS suggested new ${label.toLowerCase()} text. Review it, then use Save draft and Publish draft; nothing has been saved.`,
+        );
+      } else if (payload?.code === "NOT_YET_AVAILABLE") {
+        setAiStatus("AI drafting is not yet available: the JARVIS gateway is not configured.");
+      } else if (payload?.code === "TIMEOUT") {
+        setAiStatus("JARVIS took too long to answer. Your text is unchanged; try again.");
+      } else {
+        setAiStatus("JARVIS could not draft this right now. Your text is unchanged.");
+      }
+    } catch {
+      setAiStatus("Could not reach the server for AI drafting. Your text is unchanged.");
+    } finally {
+      setAiBusy(null);
+    }
   }
 
   async function act(
@@ -382,6 +429,20 @@ function ContentManager() {
           {BASIC_FIELDS.map((field) => (
             <label key={field.key} className={`text-sm ${field.multiline ? "sm:col-span-2" : ""}`}>
               {field.label}
+              {(DRAFTABLE as readonly string[]).includes(field.key) && (
+                <button
+                  type="button"
+                  className="ml-3 rounded border border-border px-2 py-0.5 text-xs font-normal hover:bg-muted disabled:opacity-50"
+                  disabled={aiBusy !== null || busy}
+                  aria-label={`Suggest ${field.label.toLowerCase()} with JARVIS`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void suggestWithJarvis(field.key as (typeof DRAFTABLE)[number], field.label);
+                  }}
+                >
+                  {aiBusy === field.key ? "Drafting..." : "Suggest with JARVIS"}
+                </button>
+              )}
               {field.multiline ? (
                 <textarea
                   className={input}
@@ -399,6 +460,14 @@ function ContentManager() {
             </label>
           ))}
         </div>
+        <p
+          role="status"
+          aria-live="polite"
+          data-testid="ai-draft-status"
+          className="mt-3 text-sm text-muted-foreground"
+        >
+          {aiStatus}
+        </p>
       </section>
 
       <section className="mt-6 rounded-lg border border-border bg-card p-5 sm:p-7">
