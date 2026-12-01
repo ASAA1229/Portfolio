@@ -42,10 +42,10 @@ const env = {
   CUSTOMER_RELEASE_REPORT_PATH: path.join(outDir, "customer-release-report.json"),
 };
 
-function run(label, command, args) {
+function run(label, command, args, cwd = root) {
   console.log(`\n== ${label}`);
   const result = spawnSync(command, args, {
-    cwd: root,
+    cwd,
     env,
     stdio: "inherit",
     shell: process.platform === "win32" && command === "npm",
@@ -67,7 +67,13 @@ const policyHash = path.join(outDir, "portfolio-manifest-ignore.json.sha256");
 rmSync(path.join(root, ".output"), { recursive: true, force: true });
 run("Production build (Cloudflare preset)", "npm", ["run", "build"]);
 run("Bundle budget", "npm", ["run", "check:budget"]);
-run("Package .output", "tar", ["-czf", archive, "-C", ".output", "."]);
+// GNU tar (Git Bash) reads "C:\..." as host:path, so write the archive by relative name from the output dir.
+run(
+  "Package .output",
+  "tar",
+  ["-czf", path.basename(archive), "-C", path.join(root, ".output"), "."],
+  outDir,
+);
 const integrity = path.join("scripts", "artifact-integrity.mjs");
 const verifier = path.join("scripts", "customer-release-verifier.mjs");
 run("Create manifest", node, [integrity, "create", ".output", manifest, archive]);

@@ -72,3 +72,16 @@ None of the following has been created, bound or verified; they require the owne
 | Branch governance | Branch protection and required checks (owner action) |
 
 Local rehearsal commands: `npm run verify`; `NITRO_PRESET=node-server npm run build` then `PORT=4173 node .output/server/index.mjs` and `npm run check:browser -- http://localhost:4173`.
+
+## Hosted R2 and staging: owner steps (PRT-T04 / PRT-O05) — Awaiting external validation (NOT_YET_AVAILABLE)
+
+Hosted Cloudflare R2 and a staging Worker need the owner's Cloudflare account. Proven locally instead: `src/test/miniflare-r2.test.ts`, `src/test/prt-r2-resume-isolation.test.ts` (real R2 semantics through Miniflare: upload, download, metadata, permissions, delete, backup/restore), `src/test/storage-r2-contract.test.ts` and `scripts/cf-dry-run.mjs`. Local emulation does not exercise hosted latency, replication, quotas or billing. R2 may need a payment method on file even on the free plan; obtain owner approval through the Configuration repo first, or use `npm run deploy:dry-run:no-r2` (degraded, public site only).
+
+Variable names (values never committed or pasted): `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (operator shell or CI secret only; token scoped to Workers Scripts:Edit and R2:Edit); Worker secrets `PORTFOLIO_ADMIN_PASSWORD`, `PORTFOLIO_ADMIN_SESSION_SECRET`, optional `JARVIS_AI_KEY`; variable `JARVIS_AI_URL`; optional KV binding `LOGIN_RATE_LIMIT_KV`; R2 binding `RESUME_BUCKET`.
+
+1. `npx wrangler r2 bucket create portfolio-staging-private` (private; never add a public domain or r2.dev access).
+2. Copy `wrangler.jsonc` to a staging config with a staging `name` and `bucket_name`; leave production values untouched.
+3. `npx wrangler secret put PORTFOLIO_ADMIN_PASSWORD --config <staging config>`, then the same for `PORTFOLIO_ADMIN_SESSION_SECRET`.
+4. `npm run build && npm run deploy:dry-run`, then `npx wrangler deploy --config <staging config>` (staging only).
+5. Smoke on the staging URL: four profiles load; Admin login; upload, publish, visitor-download, unpublish and delete a TEST DATA resume and image; export a backup and restore it into the staging bucket; restore a truncated backup (must be rejected with no writes); read `/api/admin/storage/recovery`.
+6. Record staging URL, deployed commit SHA and smoke results; production is a separate owner approval.

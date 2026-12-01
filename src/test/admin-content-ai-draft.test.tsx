@@ -23,15 +23,12 @@ function stubServer(draftResponse: () => Response | Promise<Response>) {
 }
 
 function headlineInput() {
-  return screen
-    .getByRole("button", { name: "Suggest headline with JARVIS" })
-    .closest("label")!
-    .querySelector("input") as HTMLInputElement;
+  return screen.getByLabelText("Headline") as HTMLInputElement;
 }
 
 async function openPage() {
   render(<Page />);
-  const button = await screen.findByRole("button", { name: "Suggest headline with JARVIS" });
+  const button = await screen.findByRole("button", { name: "Suggest with JARVIS: headline" });
   // Let the initial document load settle so it cannot overwrite the suggestion.
   await waitFor(() => expect(calls.some((c) => c.url.startsWith("/api/admin/content"))).toBe(true));
   await new Promise((resolve) => setTimeout(resolve, 50));
@@ -47,9 +44,11 @@ describe("admin content JARVIS drafting", () => {
   it("offers suggestion buttons for headline, summary and story only", async () => {
     stubServer(() => Response.json({}));
     await openPage();
-    expect(screen.getByRole("button", { name: "Suggest summary with JARVIS" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Suggest story / about with JARVIS" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Suggest (location|public email)/i })).toBeNull();
+    expect(screen.getByRole("button", { name: "Suggest with JARVIS: summary" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Suggest with JARVIS: story / about" })).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: /Suggest with JARVIS: (location|public email)/i }),
+    ).toBeNull();
   });
 
   it("fills the field with the suggestion without saving or publishing", async () => {
@@ -76,6 +75,30 @@ describe("admin content JARVIS drafting", () => {
     fireEvent.click(await openPage());
     await waitFor(() => expect(screen.getByTestId("ai-draft-status").textContent).toMatch(pattern));
     expect(headlineInput().value).toBe("");
+  });
+
+  it.each([
+    ["an upstream error", () => Response.json({ code: "UPSTREAM_ERROR" }, { status: 502 })],
+    ["an unavailable gateway", () => Response.json({ code: "NOT_YET_AVAILABLE" }, { status: 503 })],
+    [
+      "a network failure",
+      () => {
+        throw new TypeError("offline");
+      },
+    ],
+    ["an empty suggestion", () => Response.json({ suggestion: "   ", applied: false })],
+  ])("keeps what the admin already typed after %s", async (_label, respond) => {
+    stubServer(respond);
+    const button = await openPage();
+    fireEvent.change(headlineInput(), { target: { value: "My existing headline" } });
+    fireEvent.click(button);
+    await waitFor(() =>
+      expect(calls.some((c) => c.url.startsWith("/api/admin/ai/draft"))).toBe(true),
+    );
+    await waitFor(() => expect(button.hasAttribute("disabled")).toBe(false));
+    expect(headlineInput().value).toBe("My existing headline");
+    // A failed request never writes anything.
+    expect(calls.filter((c) => c.url.includes("/api/admin/content/"))).toEqual([]);
   });
 
   it("shows a network failure state", async () => {
