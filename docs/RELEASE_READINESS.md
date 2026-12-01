@@ -144,3 +144,9 @@ Update 2026-11-14 (documentation owner): E2E, Miniflare and INP evidence added a
 **Decision: NO-GO.** Portfolio CI and Artifact Integrity passed on the observed `new` run 44727824158. The observed `dev` runs 44589114817, 44585802361 and 44585802292 included verification failures and must be diagnosed and rerun on the current `dev` head.
 
 Production release remains blocked pending exact-SHA green checks, complete profile and admin-upload acceptance, AI intro/chat runtime and API-key security validation, accessibility and responsive/device acceptance, hosting/deployment evidence, monitoring, backup/recovery, and owner sign-off. Do not promote or deploy solely because the `new` run passed.
+
+## Monitoring refresh — 2026-12-02
+
+Portfolio CI/artifact integrity and Verify portfolio passed on new head `fa020742` (46727432419, 46727432179). Organization gates failed on new (46727433273). Dev Verify portfolio passed while Organization gates failed.
+
+Hosted storage, four-profile content acceptance, hosted resume/image lifecycle, manual accessibility, INP/performance closure, security review, deployment/rollback and owner approval remain outstanding. **Release decision remains NO-GO.**
