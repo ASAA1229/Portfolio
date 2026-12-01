@@ -340,3 +340,36 @@ export async function migrateStorage(
     missingFiles: validated.missingFiles,
   };
 }
+
+/**
+ * Verified restore: re-read every document and binary the backup describes from `storage` and confirm
+ * each is byte-for-byte (documents: JSON-equal; files: SHA-256) what the backup holds. Read-only.
+ */
+export async function verifyRestoredBackup(
+  storage: BackupStorage,
+  backup: ValidatedBackup,
+): Promise<{ ok: true; checked: number } | { ok: false; mismatches: string[] }> {
+  const mismatches: string[] = [];
+  for (const [key, expected] of backup.entries) {
+    const object = await storage.get(key);
+    if (!object) {
+      mismatches.push(`${key}: missing after restore`);
+      continue;
+    }
+    if (JSON.stringify(await object.json<unknown>()) !== JSON.stringify(expected)) {
+      mismatches.push(`${key}: content differs from backup`);
+    }
+  }
+  for (const [key, file] of backup.files) {
+    const object = await storage.get(key);
+    if (!object) {
+      mismatches.push(`${key}: missing after restore`);
+      continue;
+    }
+    const actual = await sha256Hex(new Uint8Array(await object.arrayBuffer()));
+    if (actual !== (await sha256Hex(file.bytes))) mismatches.push(`${key}: digest differs`);
+  }
+  return mismatches.length
+    ? { ok: false, mismatches }
+    : { ok: true, checked: backup.entries.length + backup.files.length };
+}

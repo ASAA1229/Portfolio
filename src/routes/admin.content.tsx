@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminNavigation } from "@/components/AdminNavigation";
 import { EyeOff, FileText, History, RotateCcw, Save, Send } from "lucide-react";
@@ -140,6 +140,8 @@ function ContentManager() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState("");
   const [reviewer, setReviewer] = useState("");
   const [reviewChecks, setReviewChecks] = useState<
     Record<(typeof PROFILE_REVIEW_ITEMS)[number], boolean>
@@ -246,6 +248,51 @@ function ContentManager() {
     return validated.content;
   }
 
+  const DRAFTABLE = ["headline", "summary", "story"] as const;
+
+  /** Ask JARVIS for a suggestion and place it in the editor field. Never saves or publishes. */
+  async function suggestWithJarvis(key: (typeof DRAFTABLE)[number], label: string) {
+    const instruction = window.prompt(
+      `What should JARVIS do with the ${label.toLowerCase()}? (for example "make it warmer and shorter")`,
+    );
+    if (!instruction?.trim()) return;
+    setAiBusy(key);
+    setAiStatus(`JARVIS is drafting the ${label.toLowerCase()}...`);
+    try {
+      const response = await fetch("/api/admin/ai/draft", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          profileId,
+          field: `basics.${key}`,
+          currentText: basics[key] ?? "",
+          instruction: instruction.trim(),
+        }),
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        suggestion?: string;
+        code?: string;
+      } | null;
+      if (response.ok && typeof payload?.suggestion === "string" && payload.suggestion.trim()) {
+        setBasics((current) => ({ ...current, [key]: payload.suggestion!.trim() }));
+        setAiStatus(
+          `JARVIS suggested new ${label.toLowerCase()} text. Review it, then use Save draft and Publish draft; nothing has been saved.`,
+        );
+      } else if (payload?.code === "NOT_YET_AVAILABLE") {
+        setAiStatus("AI drafting is not yet available: the JARVIS gateway is not configured.");
+      } else if (payload?.code === "TIMEOUT") {
+        setAiStatus("JARVIS took too long to answer. Your text is unchanged; try again.");
+      } else {
+        setAiStatus("JARVIS could not draft this right now. Your text is unchanged.");
+      }
+    } catch {
+      setAiStatus("Could not reach the server for AI drafting. Your text is unchanged.");
+    } finally {
+      setAiBusy(null);
+    }
+  }
+
   async function act(
     action: "draft" | "publish" | "rollback" | "unpublish" | "review",
     extra: Record<string, unknown> = {},
@@ -291,13 +338,23 @@ function ContentManager() {
     if (content) void act("draft", { content });
   }
 
-  let previewLists: ListPart = {};
-  let previewError = "";
-  try {
-    previewLists = JSON.parse(listsJson || "{}") as ListPart;
-  } catch {
-    previewError = "List data contains invalid JSON.";
-  }
+  // INP: parsing the (potentially large) lists JSON on every keystroke blocked typing in the editor.
+  // Only parse while the preview is open, and defer it so input stays responsive.
+  const deferredListsJson = useDeferredValue(listsJson);
+  const { previewLists, previewError } = useMemo(() => {
+    if (!previewOpen) return { previewLists: {} as ListPart, previewError: "" };
+    try {
+      return {
+        previewLists: JSON.parse(deferredListsJson || "{}") as ListPart,
+        previewError: "",
+      };
+    } catch {
+      return {
+        previewLists: {} as ListPart,
+        previewError: "List data contains invalid JSON.",
+      };
+    }
+  }, [previewOpen, deferredListsJson]);
   const previewTitle =
     basics.headline?.trim() ||
     PROFILES.find((profile) => profile.id === profileId)?.label ||
@@ -369,26 +426,60 @@ function ContentManager() {
       <section className="mt-8 rounded-lg border border-border bg-card p-5 sm:p-7">
         <h2 className="text-2xl">Basics</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">
-          {BASIC_FIELDS.map((field) => (
-            <label key={field.key} className={`text-sm ${field.multiline ? "sm:col-span-2" : ""}`}>
-              {field.label}
-              {field.multiline ? (
-                <textarea
-                  className={input}
-                  rows={4}
-                  value={basics[field.key] ?? ""}
-                  onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
-                />
-              ) : (
-                <input
-                  className={input}
-                  value={basics[field.key] ?? ""}
-                  onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
-                />
-              )}
-            </label>
-          ))}
+          {BASIC_FIELDS.map((field) => {
+            const fieldId = `basics-${field.key}`;
+            const draftable = (DRAFTABLE as readonly string[]).includes(field.key);
+            const describedBy = draftable ? "ai-draft-status" : undefined;
+            return (
+              <div key={field.key} className={`text-sm ${field.multiline ? "sm:col-span-2" : ""}`}>
+                <div className="flex items-center gap-3">
+                  <label htmlFor={fieldId}>{field.label}</label>
+                  {draftable && (
+                    <button
+                      type="button"
+                      className="rounded border border-border px-2 py-0.5 text-xs font-normal hover:bg-muted disabled:opacity-50"
+                      disabled={aiBusy !== null || busy}
+                      aria-label={`Suggest with JARVIS: ${field.label.toLowerCase()}`}
+                      aria-describedby="ai-draft-status"
+                      onClick={() =>
+                        void suggestWithJarvis(field.key as (typeof DRAFTABLE)[number], field.label)
+                      }
+                    >
+                      {aiBusy === field.key ? "Drafting..." : "Suggest with JARVIS"}
+                    </button>
+                  )}
+                </div>
+                {field.multiline ? (
+                  <textarea
+                    id={fieldId}
+                    className={input}
+                    rows={4}
+                    aria-describedby={describedBy}
+                    value={basics[field.key] ?? ""}
+                    onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
+                  />
+                ) : (
+                  <input
+                    id={fieldId}
+                    className={input}
+                    aria-describedby={describedBy}
+                    value={basics[field.key] ?? ""}
+                    onChange={(event) => setBasics({ ...basics, [field.key]: event.target.value })}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
+        <p
+          role="status"
+          aria-live="polite"
+          id="ai-draft-status"
+          data-testid="ai-draft-status"
+          className="mt-3 text-sm text-muted-foreground"
+        >
+          {aiStatus}
+        </p>
       </section>
 
       <section className="mt-6 rounded-lg border border-border bg-card p-5 sm:p-7">

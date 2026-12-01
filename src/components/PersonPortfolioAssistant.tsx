@@ -37,7 +37,12 @@ export function PersonPortfolioAssistant({ profile }: { profile: PersonPortfolio
   const voiceLabel = isAmmu ? "Female-style voice" : "Male-style voice";
 
   useEffect(() => {
-    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+    // INP: reading scrollHeight forces layout; do it once per frame, not once per streamed token.
+    const frame = requestAnimationFrame(() => {
+      const el = listRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [messages, busy]);
 
   useEffect(() => {

@@ -84,9 +84,20 @@ function DynamicIntroPlayer() {
       element.pause();
       return;
     }
-    const played = element.play?.();
-    if (played && typeof played.catch === "function") played.catch(() => undefined);
-    return () => element.pause();
+    // INP: starting video decode inside the opening frame delayed the first paint of the dialog.
+    // Begin playback after that frame has been presented.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        const played = element.play?.();
+        if (played && typeof played.catch === "function") played.catch(() => undefined);
+      }, 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (timer) clearTimeout(timer);
+      element.pause();
+    };
   }, [shouldReduceMotion]);
 
   function playVoice() {
@@ -133,7 +144,6 @@ function DynamicIntroPlayer() {
               muted
               playsInline
               loop
-              autoPlay={!shouldReduceMotion}
               preload="metadata"
               aria-label="AI portfolio host video"
               className="h-full w-full object-contain"
