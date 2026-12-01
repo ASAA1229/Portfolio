@@ -63,3 +63,16 @@ Reconciliation rules:
 - Complete accessibility, performance, deployment/hosting, monitoring, backup/recovery and owner acceptance evidence.
 
 The latest observed `new` CI and Artifact Integrity run passed (44727824158). Release remains NO-GO / NOT ACCEPTED. No code, tests, deployment, merge or branch promotion was performed by this documentation refresh.
+
+## Monitoring refresh — 2026-12-02
+
+Current progress estimate: **55.6%**. Portfolio CI/artifact integrity and Verify portfolio passed on new head `fa020742` (46727432419, 46727432179); Organization gates failed on new (46727433273). Dev Verify portfolio passed while Organization gates failed.
+
+### Current priority order
+1. Diagnose Organization gates on new/dev; do not classify the product CI as failed because a separate policy gate failed.
+2. Verify all four profile facts, routes, content completeness and profile isolation with owner review.
+3. Complete hosted storage acceptance for resume/image upload, replacement, deletion, restore and recovery.
+4. Close INP/performance target and manual accessibility/assistive-technology review.
+5. Verify real JARVIS gateway integration or explicitly defer it; keep secrets server-side.
+6. Complete hosted deployment, monitoring, rollback and owner release approval.
+7. Keep release **NO-GO** until hosted and owner acceptance evidence is attached.
