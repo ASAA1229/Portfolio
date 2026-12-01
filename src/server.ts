@@ -74,6 +74,7 @@ import {
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { extractResumeText } from "./lib/resume-extraction";
+import { isAiDraftField, requestAiDraft } from "./lib/ai-draft";
 import {
   aiEnvFrom,
   correlationRequestId,
@@ -2873,6 +2874,54 @@ function createScopedContentReader(bucket: PrivateBucket): ScopedContentReader {
   };
 }
 
+/**
+ * POST /api/admin/ai/draft: ask JARVIS for a suggested rewrite of one allow-listed text field.
+ * Admin-only and same-origin. It never touches storage; the admin must save and publish any
+ * suggestion through the content API, so the AI cannot change public content on its own.
+ */
+async function handleAiDraftApi(request: Request, env: unknown): Promise<Response | null> {
+  if (normalizedPath(request) !== "/api/admin/ai/draft") return null;
+  if (request.method !== "POST") return privateNotFound();
+  if (!(await isAdminAuthorized(request, env))) return privateNotFound();
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== new URL(request.url).origin) return privateNotFound();
+  const bounded = await limitRequestBody(request, 16 * 1024);
+  if (bounded instanceof Response) return bounded;
+  const payload = (await bounded.json().catch(() => null)) as Record<string, unknown> | null;
+  const profileId = payload?.["profileId"];
+  const field = payload?.["field"];
+  const currentText = payload?.["currentText"] ?? "";
+  const instruction = payload?.["instruction"];
+  if (!isContentProfileId(profileId)) return jsonResponse({ error: "Choose a profile." }, 400);
+  if (!isAiDraftField(field)) return jsonResponse({ error: "This field cannot be drafted." }, 400);
+  if (typeof currentText !== "string" || currentText.length > 4000) {
+    return jsonResponse({ error: "Current text must be 4000 characters or fewer." }, 400);
+  }
+  if (typeof instruction !== "string" || !instruction.trim() || instruction.length > 500) {
+    return jsonResponse({ error: "Give an instruction of 1 to 500 characters." }, 400);
+  }
+  const aiEnv = aiEnvFrom(env, typeof process !== "undefined" ? process.env : undefined);
+  const result = await requestAiDraft(
+    aiEnv,
+    { profileId, field, currentText, instruction: instruction.trim() },
+    correlationRequestId(request.headers.get("x-request-id")),
+  );
+  if (result.ok) {
+    return jsonResponse({ suggestion: result.suggestion, field, applied: false }, 200);
+  }
+  const status = result.code === "NOT_YET_AVAILABLE" ? 503 : result.code === "TIMEOUT" ? 504 : 502;
+  return jsonResponse(
+    {
+      code: result.code,
+      error:
+        result.code === "NOT_YET_AVAILABLE"
+          ? "AI drafting is NOT_YET_AVAILABLE: the JARVIS gateway is not configured."
+          : "AI drafting is unavailable right now. Your content was not changed.",
+    },
+    status,
+  );
+}
+
 async function handleContentApi(request: Request, env: unknown): Promise<Response | null> {
   const path = normalizedPath(request);
   if (path === "/api/published-content" && request.method === "GET") {
@@ -3765,6 +3814,8 @@ async function routeRequestInner(request: Request, env: unknown, ctx: unknown): 
     if (monitoringResponse) return monitoringResponse;
     const personaResponse = await handlePersonaApi(request, env);
     if (personaResponse) return personaResponse;
+    const aiDraftResponse = await handleAiDraftApi(request, env);
+    if (aiDraftResponse) return aiDraftResponse;
     const contentResponse = await handleContentApi(request, env);
     if (contentResponse) return contentResponse;
     const backupResponse = await handleBackupApi(request, env);
