@@ -67,3 +67,7 @@ See `docs/ASAA_MASTER_REQUIREMENTS_BASELINE.md`, `docs/PROJECT_SCOPE.md` and `do
 Portfolio remains **NOT ACCEPTED / NO-GO**. The observed `new` CI and Artifact Integrity run passed (44727824158); `dev` verification/artifact-integrity failures require current-head reruns. Runtime, upload-security, AI, accessibility and deployment acceptance remain open.
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the dated evidence, outstanding gates and next actions. Workflow results are specific to their recorded run and commit; missing runs are not passes.
+
+## Current monitoring
+
+**Progress estimate:** 55.6% (weighted epic progress; release remains NO-GO). Portfolio CI, artifact integrity and portfolio verification passed on new; Organization gates failed. Hosted storage, profile/CMS acceptance, accessibility/performance and owner release approval remain open. See [authoritative project status](docs/PROJECT_STATUS.md) and the [organization monitoring report](https://github.com/ASAA1229/organization/blob/new/reports/ORGANIZATION_MONITORING_2026-12-02.md).
