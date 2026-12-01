@@ -52,3 +52,5 @@ Project epic coverage: PORT-E01–E09. Apply the candidate domains as cross-cutt
 - Maintain privacy for uploaded images, resumes and profile data.
 
 No epic status is changed by this requirements note. Keep existing IDs and evidence; only update delivery states after current verification.
+
+Current monitoring reference — 2026-12-02: project progress estimate 55.6%; Portfolio CI/artifact integrity and Verify portfolio passed on new, Organization gates failed. Hosted storage, profile/CMS acceptance, accessibility/performance and owner release approval remain open. See [EPIC_STATUS](EPIC_STATUS.md), [PROJECT_STATUS](docs/PROJECT_STATUS.md), and the [organization monitoring report](https://github.com/ASAA1229/organization/blob/new/reports/ORGANIZATION_MONITORING_2026-12-02.md).
