@@ -76,3 +76,15 @@ Current progress estimate: **55.6%**. Portfolio CI/artifact integrity and Verify
 5. Verify real JARVIS gateway integration or explicitly defer it; keep secrets server-side.
 6. Complete hosted deployment, monitoring, rollback and owner release approval.
 7. Keep release **NO-GO** until hosted and owner acceptance evidence is attached.
+
+## Monitoring refresh — 2026-12-02 08:18 IST
+
+1. Investigate current `new` dependency-vulnerability failure in run 46732077182. The failed step enforces the high/critical threshold; advisory IDs and affected dependency paths are NOT VERIFIED in this audit. Preserve the gate; do not bypass or weaken it.
+2. Re-run the complete Portfolio CI/Artifact Integrity workflow after separately authorized remediation on the exact resulting SHA; E2E and browser-audit were skipped in 46732077182.
+3. Keep older passing results on `fa0207427703e8b73c72488e5ddfeda641ce7635` (46727432419, 46727432179) historical to that SHA only. Diagnose Organization gates failures on that older `new` SHA (46727433273) and dev head `907e6423bc9bc9aabc079572d761cf6a0d821add` (46727543577).
+4. Verify all four profile facts, routes, content completeness and profile isolation with owner review.
+5. Complete hosted storage acceptance for resume/image upload, replacement, deletion and recovery; security-test admin authorization and file validation.
+6. Close INP/performance target and manual accessibility/assistive-technology review; validate real JARVIS gateway integration or explicitly defer it.
+7. Complete hosted deployment, monitoring, rollback and owner release approval. Release remains **NO-GO**.
+
+Portfolio administrator-role decisions are settled and are not pending owner blockers. No source, dependency, configuration, workflow or test files were changed.
