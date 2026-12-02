@@ -173,3 +173,15 @@ This is a requirements clarification only; it does not assert new implementation
 **Current posture: NO-GO.** Hosted storage, profile content acceptance, admin/resume/image lifecycle acceptance, manual accessibility, performance closure, hosted deployment and owner release approval remain open.
 
 **Next work:** diagnose Organization gates; validate the four profile records and dynamic CMS lifecycle; close hosted storage, accessibility/performance, security and release acceptance. Preserve existing external-tool history. No code or workflow files were changed in this monitoring update.
+
+## Monitoring refresh — 2026-12-02 08:18 IST
+
+**Progress remains 55.6%** (4 implemented × 0.75, 4 partial × 0.50, 1 pending × 0.00, across 9 epics). No development classification was changed; the latest security-gate result lowers current CI confidence.
+
+**Current branch heads:** `main` `ed497af83e4235521835f6077323821bcf9cc47a`; `dev` `907e6423bc9bc9aabc079572d761cf6a0d821add`; `new` `063ae42d4ab34f2ca13a9d7f8a5b85cbc5a9ad66`; `fix` and `test` both `5aa4fa5e44d3b422bf901fe229b90b7295d772fe`.
+
+**Exact-head CI:** Portfolio CI and Artifact Integrity failed on current `new` head in run 46732077182. The failing step was “Dependency vulnerability gate (high or critical fails)”; E2E and browser-audit jobs were skipped. The exact advisory IDs and dependency paths were not present in the job summary and are **NOT VERIFIED**. Earlier `new` SHA `fa0207427703e8b73c72488e5ddfeda641ce7635` passed Portfolio CI/Artifact Integrity (46727432419) and Verify portfolio (46727432179), while Organization gates failed (46727433273); those results do not prove the current head. On dev head `907e6423...`, Verify portfolio passed (46727468244) and Organization gates failed (46727543577).
+
+**Release remains NO-GO.** Hosted storage, four-profile content and CMS acceptance, admin/resume/image lifecycle security, AI gateway end-to-end validation, manual accessibility, INP/performance closure, hosted deployment, monitoring/rollback and owner release approval remain open.
+
+Do not bypass or weaken the vulnerability gate. No application, dependency, workflow or test files were changed. Current organization snapshot: https://github.com/ASAA1229/organization/blob/new/reports/ORGANIZATION_MONITORING_2026-12-02_0818IST.md
