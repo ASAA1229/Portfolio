@@ -48,3 +48,13 @@ Portfolio administrator-role decisions are owner-controlled and are considered c
 **Weighted epic progress: 55.6%** = 4 implemented × 0.75 + 4 partial × 0.50 + 1 pending × 0.00, divided by 9 epics. Implementation does not imply hosted integration or acceptance.
 
 New `fa020742`: Portfolio CI/Artifact Integrity and Verify portfolio passed (runs 46727432419 and 46727432179); Organization gates failed (46727433273). Dev Verify portfolio passed while Organization gates failed. Hosted storage, profile/CMS acceptance, accessibility/performance and owner release approval remain open. Release remains **NO-GO**.
+
+## Monitoring evidence — 2026-12-02 08:18 IST
+
+Weighted epic progress remains **55.6%** (4 implemented × 0.75, 4 partial × 0.50, 1 pending × 0.00, divided by 9). Epic development classifications remain unchanged; the current exact-head dependency gate is recorded separately from implementation progress.
+
+- Current `new` head `063ae42d4ab34f2ca13a9d7f8a5b85cbc5a9ad66`: Portfolio CI and Artifact Integrity failed (46732077182) at the high/critical dependency-vulnerability gate; E2E and browser-audit were skipped.
+- Earlier `new` SHA `fa0207427703e8b73c72488e5ddfeda641ce7635`: Portfolio CI/Artifact Integrity and Verify portfolio passed (46727432419, 46727432179), but Organization gates failed (46727433273).
+- Dev head `907e6423bc9bc9aabc079572d761cf6a0d821add`: Verify portfolio passed (46727468244); Organization gates failed (46727543577).
+
+Exact vulnerability advisory details are NOT VERIFIED from the available job summary. Release remains **NO-GO**.
