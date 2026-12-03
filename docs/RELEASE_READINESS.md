@@ -156,3 +156,9 @@ Hosted storage, four-profile content acceptance, hosted resume/image lifecycle, 
 **Decision: NO-GO.** Current `new` head `063ae42d4ab34f2ca13a9d7f8a5b85cbc5a9ad66` failed Portfolio CI/Artifact Integrity run 46732077182 at the high/critical dependency-vulnerability gate; E2E and browser-audit were skipped. Advisory IDs and affected dependency paths are NOT VERIFIED from the available job summary. Earlier passing runs 46727432419 and 46727432179 were on older SHA `fa0207427703e8b73c72488e5ddfeda641ce7635`; they do not establish current-head success.
 
 Hosted storage and admin-upload security, profile/CMS acceptance, AI gateway validation, manual accessibility, INP/performance closure, hosted deployment, monitoring, backup/recovery, rollback and owner approval remain open. Do not bypass the dependency gate or promote/deploy on older passing evidence.
+
+## Monitoring release-gate reconciliation — 2026-12-03
+
+**Decision: NO-GO.** Exact `new` head `43b332e4a251f9a6132ce730264dd7517d9f0068` failed [Portfolio CI and Artifact Integrity run 46798524528](https://github.com/ASAA1229/Portfolio/actions/runs/46798524528). The high/critical dependency audit reported five high-severity occurrences involving `ws` through the Miniflare/Wrangler dependency chain, including GHSA-37g9-w4hg-h9qr. SBOM, typecheck, lint, tests, build, artifact manifest/provenance and upload steps were skipped; E2E and browser audit were skipped.
+
+Do not bypass the audit or apply the suggested breaking `npm audit fix --force`. Release requires a reviewed compatible dependency resolution and a complete passing exact-head CI/security/test/artifact matrix, hosted integration and owner acceptance.

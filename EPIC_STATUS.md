@@ -58,3 +58,7 @@ Weighted epic progress remains **55.6%** (4 implemented × 0.75, 4 partial × 0.
 - Dev head `907e6423bc9bc9aabc079572d761cf6a0d821add`: Verify portfolio passed (46727468244); Organization gates failed (46727543577).
 
 Exact vulnerability advisory details are NOT VERIFIED from the available job summary. Release remains **NO-GO**.
+
+## Epic scoring reconciliation — 2026-12-03
+
+The nine-epic weighted score remains **55.6%**: four implemented × 0.75, four partial × 0.50 and one pending × 0.00. CI failure does not erase previously evidenced implementation, but the failed high-severity dependency gate blocks current verification and release. No epic is upgraded by this run.

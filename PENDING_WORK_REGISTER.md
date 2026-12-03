@@ -88,3 +88,12 @@ Current progress estimate: **55.6%**. Portfolio CI/artifact integrity and Verify
 7. Complete hosted deployment, monitoring, rollback and owner release approval. Release remains **NO-GO**.
 
 Portfolio administrator-role decisions are settled and are not pending owner blockers. No source, dependency, configuration, workflow or test files were changed.
+
+## Monitoring pending-work update — 2026-12-03
+
+1. Review the `ws`/Miniflare/Wrangler/env-runner/Nitro dependency chain and resolve GHSA-37g9-w4hg-h9qr using a compatible, reviewed dependency/lockfile update.
+2. Do not use `npm audit fix --force` without a separately reviewed breaking-change plan; the current audit log explicitly indicates a breaking Miniflare downgrade.
+3. Re-run the high/critical dependency gate, SBOM generation, typecheck, lint, unit/integration tests, build, bundle budget, SHA-256 manifest/provenance, E2E and browser audit on a new exact SHA.
+4. Continue hosted R2, four-profile/CMS, resume/image security, JARVIS gateway, accessibility/INP, deployment, backup/rollback and owner-acceptance work.
+
+No dependency or implementation changes were made during this monitoring pass.
