@@ -97,3 +97,16 @@ Portfolio administrator-role decisions are settled and are not pending owner blo
 4. Continue hosted R2, four-profile/CMS, resume/image security, JARVIS gateway, accessibility/INP, deployment, backup/rollback and owner-acceptance work.
 
 No dependency or implementation changes were made during this monitoring pass.
+
+
+
+## Monitoring pending-work update — 2026-12-04 08:38 IST
+
+1. Review the `ws`/Miniflare/Wrangler/env-runner dependency chain and resolve GHSA-37g9-w4hg-h9qr through a reviewed compatible dependency/lockfile change; preserve the high/critical gate.
+2. Do not use `npm audit fix --force` without a separately reviewed breaking-change plan.
+3. Re-run dependency audit, SBOM, typecheck, lint, unit/integration tests, build, bundle budget, SHA-256 manifest/provenance, artifact upload, E2E and browser audit on a new exact SHA.
+4. Complete hosted R2 resume/image upload, replacement, deletion and restore lifecycle; profile/CMS fact review and admin upload authorization/security.
+5. Validate the real JARVIS gateway or formally defer it; close INP/performance and manual accessibility/assistive-technology review.
+6. Complete hosted deployment, monitoring, backup/restore, rollback and owner release approval.
+
+Exact current `new` head `b395d82b4507ee0c5040d50b621c39f15b553e5f` failed run 47025670087 at dependency audit; downstream validation, E2E and browser-audit jobs were skipped. No dependency or implementation changes were made.
