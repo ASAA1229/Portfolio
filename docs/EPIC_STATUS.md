@@ -18,3 +18,9 @@
 **Reconciled 2026-11-14 (documentation owner):** development, testing, integration and acceptance columns updated to the verified evidence in PROJECT_STATUS.md. Local evidence is not CI evidence (no GitHub Actions run observed; `gh` unauthenticated) and nothing here is CI VERIFIED.
 
 **Reconciled 2026-11-15 (documentation owner):** development, testing, integration and acceptance columns updated to the verified evidence in PROJECT_STATUS.md. Local evidence is not CI evidence (no GitHub Actions run observed; `gh` unauthenticated) and nothing here is CI VERIFIED.
+
+
+
+## Epic scoring reconciliation — 2026-12-04 08:38 IST
+
+The weighted epic score remains **55.6%**: four implemented/not fully integrated or accepted × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine. No development classification changed. Exact `new` head `b395d82b4507ee0c5040d50b621c39f15b553e5f` failed Portfolio CI run 47025670087 at the high/critical dependency audit. This changes release/security confidence, not the independently recorded development credit. Release remains NO-GO.
