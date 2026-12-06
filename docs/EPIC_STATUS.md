@@ -24,3 +24,8 @@
 ## Epic scoring reconciliation — 2026-12-04 08:38 IST
 
 The weighted epic score remains **55.6%**: four implemented/not fully integrated or accepted × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine. No development classification changed. Exact `new` head `b395d82b4507ee0c5040d50b621c39f15b553e5f` failed Portfolio CI run 47025670087 at the high/critical dependency audit. This changes release/security confidence, not the independently recorded development credit. Release remains NO-GO.
+
+
+## Epic scoring reconciliation — 2026-12-06 08:36 IST
+
+The nine-epic weighted score remains **55.6%**: four implemented × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine. Exact `new` head `c0b192f8a9099e6adcb1eb2b62327b7b42c196dc` failed Portfolio CI run 47257404591 at the high-severity dependency audit. The failure does not erase existing implementation evidence, but downstream verification was skipped. No epic is upgraded; release remains **NO-GO**.
