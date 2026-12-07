@@ -54,3 +54,7 @@ Project epic coverage: PORT-E01–E09. Apply the candidate domains as cross-cutt
 No epic status is changed by this requirements note. Keep existing IDs and evidence; only update delivery states after current verification.
 
 Current monitoring reference — 2026-12-02: project progress estimate 55.6%; Portfolio CI/artifact integrity and Verify portfolio passed on new, Organization gates failed. Hosted storage, profile/CMS acceptance, accessibility/performance and owner release approval remain open. See [EPIC_STATUS](EPIC_STATUS.md), [PROJECT_STATUS](docs/PROJECT_STATUS.md), and the [organization monitoring report](https://github.com/ASAA1229/organization/blob/new/reports/ORGANIZATION_MONITORING_2026-12-02.md).
+
+## Monitoring reference — 2026-12-07
+
+Weighted epic progress remains **55.6%** (four implemented but not fully integrated/accepted × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine). Final documentation-only `new` head before this register refresh: `efb671dc412d66525cf96030ffc0a734f7a24735`; Portfolio CI run [47742882924](https://github.com/ASAA1229/Portfolio/actions/runs/47742882924) failed at the high-severity `ws` audit (four occurrences, including GHSA-37g9-w4hg-h9qr); downstream SBOM, tests, build, provenance, E2E and browser audit were skipped. No epic classification changed. See [EPIC_STATUS](EPIC_STATUS.md), [PROJECT_STATUS](docs/PROJECT_STATUS.md), [PENDING_WORK_REGISTER](PENDING_WORK_REGISTER.md) and [RELEASE_READINESS](docs/RELEASE_READINESS.md). Release remains NO-GO.
