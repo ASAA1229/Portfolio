@@ -66,3 +66,7 @@ The nine-epic weighted score remains **55.6%**: four implemented × 0.75, four p
 ## Epic scoring reconciliation — 2026-12-07 08:53 IST
 
 The nine-epic weighted score remains **55.6%**: four implemented but not fully integrated/accepted × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine. Exact `new` head `c99a6e8fe0f8787ceb813baed16e209814c36e78` failed run 47601784807 at the high/critical `ws` audit (four high-severity occurrences, including GHSA-37g9-w4hg-h9qr). SBOM, typecheck, lint, tests, build, artifact provenance, E2E and browser audit were skipped. CI failure does not erase local implementation evidence, but no epic is upgraded; release remains **NO-GO**.
+
+## Final documentation-head evidence — 2026-12-07 08:53 IST
+
+Final documentation-only `new` head `f68ba057ced564d453ef7ee2e805526314e3350b` failed CI run 47742438702 at the high-severity `ws` audit (four occurrences, including GHSA-37g9-w4hg-h9qr). SBOM, typecheck, lint, tests, build, artifact provenance, E2E and browser audit were skipped. No epic classification changes; weighted score remains 55.6%. Release remains NO-GO.
