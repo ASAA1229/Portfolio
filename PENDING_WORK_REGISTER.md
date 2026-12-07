@@ -133,3 +133,11 @@ Progress remains 55.6%; no epic is upgraded by this failed CI run. Release remai
 6. Validate the real JARVIS gateway or formally defer it; complete hosted deployment, monitoring, backup/restore, rollback and owner release approval.
 
 No dependency or implementation change was made. Progress remains 55.6%; release remains NO-GO.
+
+## Final documentation-head pending-work update — 2026-12-07 08:53 IST
+
+1. Resolve the four high-severity `ws` occurrences through a reviewed compatible dependency change; run 47742438702 on final docs-only head `f68ba057ced564d453ef7ee2e805526314e3350b` failed the same high/critical audit (GHSA-37g9-w4hg-h9qr).
+2. After separately authorized remediation, rerun audit, SBOM, typecheck, lint, tests, build, bundle budget, manifest/provenance, E2E and browser audit; these were skipped in run 47742438702.
+3. Continue hosted R2 lifecycle/recovery, admin authentication/authorization, CMS/profile content acceptance, accessibility/INP, JARVIS gateway decision, deployment/monitoring/rollback and owner sign-off.
+
+Do not use an unreviewed breaking force-fix or bypass the high/critical audit. Progress remains 55.6%; release remains NO-GO.
