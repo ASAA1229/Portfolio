@@ -58,3 +58,22 @@ Current monitoring reference — 2026-12-02: project progress estimate 55.6%; Po
 ## Monitoring reference — 2026-12-07
 
 Weighted epic progress remains **55.6%** (four implemented but not fully integrated/accepted × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine). Final documentation-only `new` head before this register refresh: `efb671dc412d66525cf96030ffc0a734f7a24735`; Portfolio CI run [47742882924](https://github.com/ASAA1229/Portfolio/actions/runs/47742882924) failed at the high-severity `ws` audit (four occurrences, including GHSA-37g9-w4hg-h9qr); downstream SBOM, tests, build, provenance, E2E and browser audit were skipped. No epic classification changed. See [EPIC_STATUS](EPIC_STATUS.md), [PROJECT_STATUS](docs/PROJECT_STATUS.md), [PENDING_WORK_REGISTER](PENDING_WORK_REGISTER.md) and [RELEASE_READINESS](docs/RELEASE_READINESS.md). Release remains NO-GO.
+
+## Monitoring reconciliation — 2026-12-11 08:16 IST
+
+**Current branch:** `new`  
+**Exact current head:** `15a5e68ae4ed924828792e4dcb36279b3b2a4927` (2026-12-07 03:34:49 UTC; `docs(epics): refresh monitoring reference 2026-12-07`).
+
+**Exact-head CI:** [Portfolio CI and Artifact Integrity run 47743350628](https://github.com/ASAA1229/Portfolio/actions/runs/47743350628) completed **FAILURE** on this exact SHA (2026-12-07 03:34:51–03:36:09 UTC). Verify job 146379443288 failed `npm audit --audit-level=high`:
+- Four high-severity occurrences of `ws` 8.0.0–8.22.2, advisory [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) (memory-exhaustion DoS via unbounded automatic pong responses).
+- Dependency chain: `ws` → `miniflare` → `env-runner` → `nitro`.
+- `npm audit fix --force` proposes `miniflare@3.20250129.0`, explicitly a breaking change; do not apply automatically.
+- SBOM, typecheck, lint, tests, build, bundle budget, SHA-256 manifest/provenance and artifact upload were **SKIPPED**. Browser-audit job 146379921806 and E2E job 146379922289 were **SKIPPED**.
+
+**Weighted epic progress remains 55.6%**: four implemented but not fully integrated/accepted × 0.75, four partial × 0.50 and one pending × 0.00, divided by nine. The failed audit blocks release verification but does not erase prior implementation evidence. **Release remains NO-GO.**
+
+Branch comparison `main` → `new`: `new` is 28 commits ahead and 5 behind; `main` head `ed497af83e4235521835f6077323821bcf9cc47a`; `new` head `15a5e68ae4ed924828792e4dcb36279b3b2a4927`. No merge or promotion was performed.
+
+Remaining work: reviewed compatible `ws`/Miniflare dependency resolution; rerun audit, SBOM, typecheck, lint, tests, build, bundle budget, manifest/provenance, artifact upload, browser audit and E2E on one exact candidate; complete hosted R2 lifecycle/recovery, CMS/admin authorization, factual acceptance for all four profiles, accessibility/performance, JARVIS gateway verification or explicit deferral, deployment/monitoring/rollback and owner approval. Do not bypass the audit or use an unreviewed breaking force-fix.
+
+This monitoring reconciliation is documentation-only. No source, configuration, script, workflow, test, dependency, secret or other implementation file was modified by this update.
