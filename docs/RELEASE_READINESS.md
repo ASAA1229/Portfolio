@@ -115,7 +115,6 @@ Release is **GO** only when every mandatory gate is complete, evidence refers to
 
 A successful CI run alone does not authorize deployment. A documentation update, branch commit or conversational completion estimate does not constitute release evidence.
 
-
 ## Evidence update — 2026-11-14 (branch new, local validation)
 
 Decision remains <badge>NOT READY — RELEASE BLOCKED</badge>. The engineering gate now passes locally; hosted and owner gates are open.
@@ -137,7 +136,6 @@ Decision remains <badge>NOT READY — RELEASE BLOCKED</badge>. The engineering g
 Newly checked in Gate 3: locked install, typecheck, lint, build, unit/integration/API/UI tests, dependency audit (0 high; production 0), SEO/robots/404 checks, image audit (1 missing reference, 9 unreferenced files), four-profile isolation tests. Still unchecked: screen-reader acceptance, device review, field Web Vitals, hosted checks of Gates 1 and 4, Gate 5.
 
 Update 2026-11-14 (documentation owner): E2E, Miniflare and INP evidence added above; manifest count corrected to 208. The Vitest suite is flaky (image/resume lifecycle timeouts), so "Engineering CI" stays a local-only, unstable pass. Decision unchanged: NO-GO. No hosted CI, Jenkins or staging evidence exists.
-
 
 ## Release gate reassessment — 2026-11-20
 
@@ -163,14 +161,11 @@ Hosted storage and admin-upload security, profile/CMS acceptance, AI gateway val
 
 Do not bypass the audit or apply the suggested breaking `npm audit fix --force`. Release requires a reviewed compatible dependency resolution and a complete passing exact-head CI/security/test/artifact matrix, hosted integration and owner acceptance.
 
-
-
 ## Monitoring release-gate reconciliation — 2026-12-04 08:38 IST
 
 **Decision: NO-GO.** Exact `new` head `b395d82b4507ee0c5040d50b621c39f15b553e5f` failed [Portfolio CI and Artifact Integrity run 47025670087](https://github.com/ASAA1229/Portfolio/actions/runs/47025670087) at the high/critical dependency-vulnerability gate. The log reports five high-severity vulnerability occurrences involving `ws` through the Miniflare/Wrangler/env-runner chain, including GHSA-37g9-w4hg-h9qr. SBOM, typecheck, lint, tests, build, bundle budget, manifest/provenance and upload steps were skipped; E2E and browser audit were skipped.
 
 Release requires a reviewed compatible dependency resolution, complete passing exact-SHA validation and artifact/E2E/browser matrix, hosted R2 and admin-upload security acceptance, profile/CMS owner review, JARVIS gateway decision, INP/accessibility closure, hosted deployment, recovery/rollback and owner approval. Do not bypass the audit or use an unreviewed breaking force-fix.
-
 
 ## Monitoring release-gate reconciliation — 2026-12-06 08:36 IST
 
@@ -210,3 +205,9 @@ Branch comparison `main` → `new`: `new` is 28 commits ahead and 5 behind; `mai
 Remaining work: reviewed compatible `ws`/Miniflare dependency resolution; rerun audit, SBOM, typecheck, lint, tests, build, bundle budget, manifest/provenance, artifact upload, browser audit and E2E on one exact candidate; complete hosted R2 lifecycle/recovery, CMS/admin authorization, factual acceptance for all four profiles, accessibility/performance, JARVIS gateway verification or explicit deferral, deployment/monitoring/rollback and owner approval. Do not bypass the audit or use an unreviewed breaking force-fix.
 
 This monitoring reconciliation is documentation-only. No source, configuration, script, workflow, test, dependency, secret or other implementation file was modified by this update.
+
+## Final documentation-head workflow poll — 2026-12-11 08:16 IST
+
+Documentation head `a32f35173141a482280dc7e7fe99620b246a27cb` was checked by [Portfolio CI and Artifact Integrity run 48701486695](https://github.com/ASAA1229/Portfolio/actions/runs/48701486695), which completed **FAILURE**. Verify job 149701916790 again failed the high-severity `ws` audit with four occurrences and GHSA-37g9-w4hg-h9qr through miniflare → env-runner → nitro. SBOM, typecheck, lint, tests, build, bundle budget and provenance were skipped; browser-audit job 149702491246 and E2E job 149702491335 were skipped. This confirms the same dependency gate on the documentation head; no new implementation or acceptance evidence was added.
+
+Weighted progress remains **55.6%**; release remains **NO-GO**. Keep the audit gate closed and do not use the breaking forced Miniflare update without reviewed compatibility evidence.
