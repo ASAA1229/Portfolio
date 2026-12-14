@@ -47,7 +47,7 @@ Reporting-window Actions query: 18 runs, 13 success, 3 failure and 2 cancelled. 
 
 - Repository: public, unarchived; default branch main.
 - Standard branches present: fix, test, new, dev, main.
-- Current heads: main deebe05754a4ac93bdae2c95ff0dc5686ca58e40; dev dded5038dad8b291ac24633c230cd2e83fb76f56; new 4e3dead21698547237682a0f38282ab7127a45e2; fix and test both 770d8d1b6f5d14a14b0b5f7a6c8d6f5e1f1a5f10.
+- Branch heads at code-evidence snapshot before this documentation-only update: main deebe05754a4ac93bdae2c95ff0dc5686ca58e40; dev dded5038dad8b291ac24633c230cd2e83fb76f56; new 4e3dead21698547237682a0f38282ab7127a45e2; fix and test both 770d62041149265546326ad8b3f4b15ffcad0e6a.
 - Open issues: 0. Open PRs: 0. GitHub releases: none.
 - Current CI dependency audit passed; Dependabot/code-scanning alert dashboard: NOT VERIFIED.
 - Jenkins execution: NOT VERIFIED; no connected Jenkins evidence.
