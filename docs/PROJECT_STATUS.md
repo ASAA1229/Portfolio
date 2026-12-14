@@ -1,8 +1,8 @@
 # Portfolio — Multi-profile Portfolio Platform — Project Status
 
-**Review date:** 2026-12-14  
-**Reporting window:** 2026-12-13 00:00–23:59 Asia/Kolkata  
-**Working branch:** new  
+**Review date:** 2026-12-14
+**Reporting window:** 2026-12-13 00:00–23:59 Asia/Kolkata
+**Working branch:** new
 **Code evidence head before this documentation update:** 4e3dead21698547237682a0f38282ab7127a45e2
 
 ## Progress
