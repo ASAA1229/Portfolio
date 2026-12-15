@@ -20,3 +20,8 @@
 ## Release decision
 
 Do not publish to production. Complete four-profile UAT, live admin authorization, media recovery, manual accessibility/SEO review, production monitoring and rollback, then obtain owner approval. Branch promotion remains owner-controlled; Nexus is paused and is not a blocker.
+
+
+## Monitoring addendum — 2026-12-15
+
+**Decision remains NO-GO for production publishing.** Portfolio CI and Artifact Integrity run 49206037655 passed on the unchanged `new` head `c52a4aea40e2a4202eb5eb26e3b389c4e06468d1` at 09:02 IST on 14 December. No PR, issue, commit, deployment or release activity qualified for the reporting day. Automated CI does not replace four-profile UAT, live admin authorization, media recovery, manual accessibility/SEO, production monitoring, rollback and owner approval.
