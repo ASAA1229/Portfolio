@@ -20,7 +20,7 @@ Calculation: (5 × 0.75 + 1 × 0.50) / 6 = 70.8%. Earlier estimates are historic
 | PORT-EPIC-01 — Multi-profile public experience | IMPLEMENTED BUT NOT VERIFIED | Admin browser E2E and browser audit pass; manual acceptance of all four profiles is not evidenced. |
 | PORT-EPIC-02 — Dynamic profile content management | IMPLEMENTED BUT NOT VERIFIED | Current test/build pipeline passes; production CMS-to-public propagation and owner acceptance remain unverified. |
 | PORT-EPIC-03 — Admin authentication and authorization | IMPLEMENTED BUT NOT VERIFIED | Automated admin browser E2E passes; live role/permission and security acceptance remain open. |
-| PORT-EPIC-04 — Media and storage lifecycle | PARTIALLY COMPLETE | Upload/retrieval implementation exists; storage recovery, replacement and restore lifecycle are not fully verified. |
+| PORT-EPIC-04 — Media and storage lifecycle | PARTIALLY COMPLETE | Upload/retrieval, backup/restore and storage-transaction recovery code exist with unit tests; the live replacement, retention, backup/restore and recovery lifecycle is not verified. |
 | PORT-EPIC-05 — SEO, accessibility and quality | IMPLEMENTED BUT NOT VERIFIED | Browser audit and E2E pass; manual accessibility, SEO and content review remain. |
 | PORT-EPIC-06 — Delivery and release lifecycle | IMPLEMENTED BUT NOT VERIFIED | CI, dependency audit, SBOM, typecheck, tests, build, SHA-256 manifest/provenance, E2E and browser audit pass; publication and rollback remain open. |
 
@@ -78,3 +78,16 @@ Branch promotion remains owner-controlled and is not a blocker. Paid Nexus integ
 Portfolio CI and Artifact Integrity run 49450547657 passed at 08:23–08:28 IST on that documentation head. The dependency vulnerability gate, SBOM, typecheck, lint, tests, build, bundle-size budget, SHA-256 manifest/provenance, browser audit and admin browser E2E passed. Conditional signed manifest-ignore policy and customer release-failure-report steps were skipped. No PRs or issues are open; no release or deployment is recorded. The 70.8% score and six epic states remain unchanged.
 
 **Current-state snapshot (2026-12-16 08:50 IST):** Standard branches remain present; no product implementation or production deployment was evidenced. Jenkins, live four-profile UAT, CMS propagation, admin authorization and media recovery remain NOT VERIFIED.
+
+## Documentation sync — 2026-12-19
+
+Documentation was re-checked against the code on `new` after the documentation freeze was lifted.
+
+- **Code head:** no application-code change since `c52a4aea40e2a4202eb5eb26e3b389c4e06468d1`; every later commit on `new` changed only `docs/`. No PRs after #65; 0 open PRs, 0 open issues, 0 GitHub releases.
+- **Branch heads:** main `deebe05`, dev `dded503`, new `6e781ab`, fix and test `770d620` (unchanged except `new`).
+- **Latest CI:** Portfolio CI and Artifact Integrity run 49709667606 (2026-12-16 08:54 IST) passed on the documentation-only `new` head `6e781ab0a8eda028f4b4cec58fc7598d0778939a`: verify, admin browser E2E and browser-audit jobs succeeded; the conditional signed manifest-ignore policy and customer release-failure-report steps were skipped.
+- **Workflows in code:** `artifact-integrity.yml` (Portfolio CI and Artifact Integrity — push to `new`, PRs into `new`/`dev`), `verify-portfolio.yml` (Verify portfolio — push to `dev`/`test`, PRs into `new`/`dev`) and `organization-gates.yml` (change control and policy on PRs into `new`/`dev`/`main`). The E2E job runs `npm run test:e2e` (Playwright specs in `e2e/`: admin, admin-profiles, profiles, accessibility). The browser-audit job is advisory (`continue-on-error`).
+- **Media lifecycle code:** image upload validation, backup create/validate/restore/verify (`/admin/backup`) and storage-transaction recovery are implemented with unit tests; live acceptance is still absent, so PORT-EPIC-04 stays PARTIALLY COMPLETE pending verification.
+- **Release tooling in code:** `release:local`, `local:*` (local production on port 8300 via `wrangler dev --local`, deploy with smoke test and automatic rollback) and `deploy:dry-run` (Cloudflare Workers dry run). None of this is production deployment evidence.
+
+The 70.8% score and six epic states are unchanged. No promotion, merge, deployment or code change was made.
