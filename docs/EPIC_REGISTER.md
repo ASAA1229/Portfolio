@@ -28,9 +28,9 @@
 ## PORT-EPIC-04 — Media and storage lifecycle
 
 - **Objective:** Safe upload, retrieval, replacement, recovery and validation of profile assets.
-- **State:** PARTIALLY COMPLETE
-- **Evidence:** Build and automated test pipeline passed; no full storage recovery/restore acceptance was found.
-- **Remaining:** Upload limits, replacement consistency, retention, backup, restore and broken-reference recovery.
+- **State:** IMPLEMENTED BUT NOT VERIFIED (owner decision 2026-12-19)
+- **Evidence:** Build and automated test pipeline passed. Code includes image upload validation (`src/lib/media-validation.ts`), backup create/validate/restore/verify (`src/lib/admin-backup.ts`, `/admin/backup`) and storage-transaction recovery (`src/lib/storage-recovery.ts`), with unit tests; no live storage recovery/restore acceptance was found.
+- **Remaining:** Live acceptance of upload limits, replacement consistency, retention, backup, restore and broken-reference recovery.
 
 ## PORT-EPIC-05 — SEO, accessibility and quality
 
